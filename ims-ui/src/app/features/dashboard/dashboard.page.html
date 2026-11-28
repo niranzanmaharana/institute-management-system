@@ -2,7 +2,11 @@
   <div class="page__title">
     <h1>Dashboard</h1>
     <p>
-      Welcome{{ auth.user() ? ', ' + auth.user()!.username : '' }}. Phase 1 auth shell is active.
+      @if (welcomeName) {
+        Welcome, {{ welcomeName }}
+      } @else {
+        Welcome
+      }
     </p>
   </div>
 

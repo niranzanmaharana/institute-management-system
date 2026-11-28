@@ -9,7 +9,6 @@ export interface AuthUser {
   id: number;
   username: string;
   email: string;
-  /** Present once profile API returns person details; optional for now. */
   firstName?: string | null;
   lastName?: string | null;
   instituteId: number | null;
@@ -24,6 +23,34 @@ export interface AuthTokens {
   refreshToken: string;
   user: AuthUser;
 }
+
+export interface UserProfile {
+  id: number;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string;
+  phone: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  state: string | null;
+  postalCode: string | null;
+  country: string | null;
+}
+
+export type UpdateProfilePayload = {
+  firstName?: string | null;
+  lastName?: string | null;
+  email: string;
+  phone?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+};
 
 const ACCESS_KEY = 'ims.accessToken';
 const REFRESH_KEY = 'ims.refreshToken';
@@ -47,6 +74,31 @@ export class AuthService {
       currentPassword,
       newPassword,
     });
+  }
+
+  getProfile(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${environment.apiBaseUrl}/api/v1/auth/profile`);
+  }
+
+  updateProfile(payload: UpdateProfilePayload): Observable<UserProfile> {
+    return this.http
+      .put<UserProfile>(`${environment.apiBaseUrl}/api/v1/auth/profile`, payload)
+      .pipe(
+        tap((profile) => {
+          const current = this.user();
+          if (!current) {
+            return;
+          }
+          const next = {
+            ...current,
+            email: profile.email,
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+          };
+          localStorage.setItem(USER_KEY, JSON.stringify(next));
+          this.user.set(next);
+        }),
+      );
   }
 
   logout(): void {

@@ -425,7 +425,12 @@
               (click)="$event.stopPropagation()"
             >
               <div class="user-menu__name" role="presentation">{{ displayName() }}</div>
-              <a class="user-menu__item" role="menuitem" href="#" (click)="onDummyLink($event, 'profile')">
+              <a
+                class="user-menu__item"
+                role="menuitem"
+                routerLink="/account/profile"
+                (click)="closeUserMenu()"
+              >
                 <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
                 Update profile
               </a>
@@ -450,5 +455,11 @@
     <main class="content">
       <router-outlet />
     </main>
+    <footer class="footer">
+      <p class="footer__copy">
+        © {{ currentYear }} {{ brandTitle() }}
+      </p>
+      <p class="footer__meta">Institute Management System</p>
+    </footer>
   </div>
 </div>

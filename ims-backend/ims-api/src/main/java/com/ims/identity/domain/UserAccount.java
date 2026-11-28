@@ -28,8 +28,35 @@ public class UserAccount {
   @Column(nullable = false, length = 64)
   private String username;
 
+  @Column(name = "first_name", length = 64)
+  private String firstName;
+
+  @Column(name = "last_name", length = 64)
+  private String lastName;
+
   @Column(nullable = false)
   private String email;
+
+  @Column(length = 32)
+  private String phone;
+
+  @Column(name = "address_line1")
+  private String addressLine1;
+
+  @Column(name = "address_line2")
+  private String addressLine2;
+
+  @Column(length = 64)
+  private String city;
+
+  @Column(length = 64)
+  private String state;
+
+  @Column(name = "postal_code", length = 16)
+  private String postalCode;
+
+  @Column(length = 64)
+  private String country;
 
   @Column(name = "password_hash", nullable = false)
   private String passwordHash;
@@ -91,8 +118,44 @@ public class UserAccount {
     return username;
   }
 
+  public String getFirstName() {
+    return firstName;
+  }
+
+  public String getLastName() {
+    return lastName;
+  }
+
   public String getEmail() {
     return email;
+  }
+
+  public String getPhone() {
+    return phone;
+  }
+
+  public String getAddressLine1() {
+    return addressLine1;
+  }
+
+  public String getAddressLine2() {
+    return addressLine2;
+  }
+
+  public String getCity() {
+    return city;
+  }
+
+  public String getState() {
+    return state;
+  }
+
+  public String getPostalCode() {
+    return postalCode;
+  }
+
+  public String getCountry() {
+    return country;
   }
 
   public String getPasswordHash() {
@@ -149,6 +212,34 @@ public class UserAccount {
   public void updateEmail(String email) {
     this.email = email;
     this.updatedAt = Instant.now();
+  }
+
+  public void updateProfile(
+      String firstName,
+      String lastName,
+      String email,
+      String phone,
+      String addressLine1,
+      String addressLine2,
+      String city,
+      String state,
+      String postalCode,
+      String country) {
+    this.firstName = blankToNull(firstName);
+    this.lastName = blankToNull(lastName);
+    this.email = email;
+    this.phone = blankToNull(phone);
+    this.addressLine1 = blankToNull(addressLine1);
+    this.addressLine2 = blankToNull(addressLine2);
+    this.city = blankToNull(city);
+    this.state = blankToNull(state);
+    this.postalCode = blankToNull(postalCode);
+    this.country = blankToNull(country);
+    this.updatedAt = Instant.now();
+  }
+
+  private static String blankToNull(String value) {
+    return value == null || value.isBlank() ? null : value.trim();
   }
 
   public void replaceRoles(Set<Role> roles) {

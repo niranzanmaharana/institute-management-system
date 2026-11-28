@@ -1,0 +1,87 @@
+<div class="page">
+  <header class="page__header">
+    <div>
+      <a [routerLink]="homePath" class="back">← Back</a>
+      <h1>Update profile</h1>
+      <p>Update your name and contact details. Username stays the same.</p>
+    </div>
+  </header>
+
+  <app-ui-card>
+    @if (loading()) {
+      <p class="muted">Loading profile…</p>
+    } @else {
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-ui-input
+          label="Username"
+          inputId="profile-username"
+          formControlName="username"
+          hint="Username cannot be changed"
+        />
+        <div class="form__row">
+          <app-ui-input
+            label="First name"
+            inputId="profile-first"
+            autocomplete="given-name"
+            formControlName="firstName"
+          />
+          <app-ui-input
+            label="Last name"
+            inputId="profile-last"
+            autocomplete="family-name"
+            formControlName="lastName"
+          />
+        </div>
+        <app-ui-input
+          label="Email"
+          inputId="profile-email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+        />
+        <app-ui-input
+          label="Mobile number"
+          inputId="profile-phone"
+          type="tel"
+          autocomplete="tel"
+          formControlName="phone"
+        />
+        <app-ui-input
+          label="Address line 1"
+          inputId="profile-line1"
+          autocomplete="address-line1"
+          formControlName="addressLine1"
+        />
+        <app-ui-input
+          label="Address line 2"
+          inputId="profile-line2"
+          autocomplete="address-line2"
+          formControlName="addressLine2"
+        />
+        <div class="form__row">
+          <app-ui-input label="City" inputId="profile-city" autocomplete="address-level2" formControlName="city" />
+          <app-ui-input label="State" inputId="profile-state" autocomplete="address-level1" formControlName="state" />
+        </div>
+        <div class="form__row">
+          <app-ui-input
+            label="Postal code"
+            inputId="profile-postal"
+            autocomplete="postal-code"
+            formControlName="postalCode"
+          />
+          <app-ui-input
+            label="Country"
+            inputId="profile-country"
+            autocomplete="country-name"
+            formControlName="country"
+          />
+        </div>
+        <div class="form__actions">
+          <app-ui-button type="submit" [loading]="submitting()" icon="fa-floppy-disk">
+            Save profile
+          </app-ui-button>
+        </div>
+      </form>
+    }
+  </app-ui-card>
+</div>

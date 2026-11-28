@@ -3,6 +3,7 @@ package com.ims.identity.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -294,6 +295,73 @@ class AuthControllerIT {
                     {"currentPassword":"Password@456","newPassword":"Password@123"}
                     """))
         .andExpect(status().isNoContent());
+  }
+
+  @Test
+  void shouldGetAndUpdateOwnProfile() throws Exception {
+    MvcResult login =
+        mockMvc
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"admin-a","password":"Password@123"}
+                        """))
+            .andExpect(status().isOk())
+            .andReturn();
+    String accessToken =
+        objectMapper
+            .readTree(login.getResponse().getContentAsString())
+            .path("accessToken")
+            .asText();
+
+    mockMvc
+        .perform(get("/api/v1/auth/profile").header("Authorization", "Bearer " + accessToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.username").value("admin-a"))
+        .andExpect(jsonPath("$.email").value("admin.a@demo.local"));
+
+    mockMvc
+        .perform(
+            put("/api/v1/auth/profile")
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "firstName":"Ada",
+                      "lastName":"Admin",
+                      "email":"admin.a@demo.local",
+                      "phone":"9876543210",
+                      "addressLine1":"12 MG Road",
+                      "addressLine2":"Near park",
+                      "city":"Pune",
+                      "state":"MH",
+                      "postalCode":"411001",
+                      "country":"India"
+                    }
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.firstName").value("Ada"))
+        .andExpect(jsonPath("$.lastName").value("Admin"))
+        .andExpect(jsonPath("$.phone").value("9876543210"))
+        .andExpect(jsonPath("$.city").value("Pune"))
+        .andExpect(jsonPath("$.username").value("admin-a"));
+
+    mockMvc
+        .perform(
+            put("/api/v1/auth/profile")
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {
+                      "email":"admin.b@demo.local",
+                      "phone":"111"
+                    }
+                    """))
+        .andExpect(status().isConflict());
   }
 
   @Test

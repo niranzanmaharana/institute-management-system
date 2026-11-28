@@ -68,12 +68,40 @@ public class AuthService {
   public record UserView(
       Long id,
       String username,
+      String firstName,
+      String lastName,
       String email,
       Long instituteId,
       String instituteName,
       String instituteCode,
       Set<String> roles,
       Set<String> permissions) {}
+
+  public record ProfileView(
+      Long id,
+      String username,
+      String firstName,
+      String lastName,
+      String email,
+      String phone,
+      String addressLine1,
+      String addressLine2,
+      String city,
+      String state,
+      String postalCode,
+      String country) {}
+
+  public record UpdateProfileCommand(
+      String firstName,
+      String lastName,
+      String email,
+      String phone,
+      String addressLine1,
+      String addressLine2,
+      String city,
+      String state,
+      String postalCode,
+      String country) {}
 
   @Transactional
   public AuthTokens login(String usernameOrEmail, String password, String ip, String userAgent) {
@@ -189,6 +217,104 @@ public class AuthService {
     log.info("Password changed userId={}", userId);
   }
 
+  @Transactional(readOnly = true)
+  public ProfileView getProfile(Long userId) {
+    return toProfile(requireActiveUser(userId));
+  }
+
+  @Transactional
+  public ProfileView updateProfile(Long userId, UpdateProfileCommand command) {
+    UserAccount user = requireActiveUser(userId);
+    if (command.email() == null || command.email().isBlank()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email is required");
+    }
+    String email = command.email().trim().toLowerCase();
+    if (email.length() > 255 || !email.contains("@")) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid email");
+    }
+    userAccountRepository
+        .findByEmailIgnoreCase(email)
+        .filter(other -> !other.getId().equals(user.getId()))
+        .ifPresent(
+            other -> {
+              throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+            });
+
+    String firstName = blankToNull(command.firstName());
+    String lastName = blankToNull(command.lastName());
+    if (firstName != null && firstName.length() > 64) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "First name is too long");
+    }
+    if (lastName != null && lastName.length() > 64) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Last name is too long");
+    }
+    String phone = blankToNull(command.phone());
+    if (phone != null && phone.length() > 32) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phone must be at most 32 characters");
+    }
+    String line1 = blankToNull(command.addressLine1());
+    String line2 = blankToNull(command.addressLine2());
+    String city = blankToNull(command.city());
+    String state = blankToNull(command.state());
+    String postalCode = blankToNull(command.postalCode());
+    String country = blankToNull(command.country());
+    if (line1 != null && line1.length() > 255) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Address line 1 is too long");
+    }
+    if (line2 != null && line2.length() > 255) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Address line 2 is too long");
+    }
+    if (city != null && city.length() > 64) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "City is too long");
+    }
+    if (state != null && state.length() > 64) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "State is too long");
+    }
+    if (postalCode != null && postalCode.length() > 16) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Postal code is too long");
+    }
+    if (country != null && country.length() > 64) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Country is too long");
+    }
+
+    user.updateProfile(
+        firstName, lastName, email, phone, line1, line2, city, state, postalCode, country);
+    userAccountRepository.save(user);
+    log.info("Profile updated userId={}", userId);
+    return toProfile(user);
+  }
+
+  private UserAccount requireActiveUser(Long userId) {
+    UserAccount user =
+        userAccountRepository
+            .findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    if (user.getDeletedAt() != null || !user.isActive()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is not active");
+    }
+    return user;
+  }
+
+  private static ProfileView toProfile(UserAccount user) {
+    return new ProfileView(
+        user.getId(),
+        user.getUsername(),
+        user.getFirstName(),
+        user.getLastName(),
+        user.getEmail(),
+        user.getPhone(),
+        user.getAddressLine1(),
+        user.getAddressLine2(),
+        user.getCity(),
+        user.getState(),
+        user.getPostalCode(),
+        user.getCountry());
+  }
+
+  private static String blankToNull(String value) {
+    return value == null || value.isBlank() ? null : value.trim();
+  }
+
   private AuthTokens issueTokens(UserAccount user) {
     Set<String> roles = user.getRoles().stream().map(Role::getCode).collect(Collectors.toSet());
     Set<String> permissions =
@@ -235,6 +361,8 @@ public class AuthService {
     return new UserView(
         user.getId(),
         user.getUsername(),
+        user.getFirstName(),
+        user.getLastName(),
         user.getEmail(),
         user.getInstituteId(),
         instituteName,

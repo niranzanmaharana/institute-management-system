@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
-import { ToastService } from '../shared/toast.service';
 import { InstituteService } from '../features/institutes/institute.service';
 
 const MOBILE_MAX = 767;
@@ -18,7 +17,6 @@ export class AdminLayout implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly institutesApi = inject(InstituteService);
-  private readonly toasts = inject(ToastService);
   readonly auth = inject(AuthService);
 
   /** Desktop: expanded vs icon rail. Mobile: drawer open vs closed. */
@@ -29,6 +27,7 @@ export class AdminLayout implements OnInit {
   readonly userMenuOpen = signal(false);
   readonly brandLogoUrl = signal<string | null>(null);
   readonly brandTitle = signal('Skydash IMS');
+  readonly currentYear = new Date().getFullYear();
 
   ngOnInit(): void {
     this.syncViewport();
@@ -126,12 +125,6 @@ export class AdminLayout implements OnInit {
 
   closeUserMenu(): void {
     this.userMenuOpen.set(false);
-  }
-
-  onDummyLink(event: Event, kind: 'profile'): void {
-    event.preventDefault();
-    this.userMenuOpen.set(false);
-    this.toasts.info('Update profile is coming soon.');
   }
 
   logout(): void {

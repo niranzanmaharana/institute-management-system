@@ -106,6 +106,10 @@ Use **Institutes** list → open or edit. DEMO_A and DEMO_B are seed institutes 
 
 **After creating a user:** they log in with their **username or email** and password (no institute code). Usernames must be unique across all institutes.
 
+### Update your own profile
+
+Any signed-in user: avatar menu → **Update profile**. Editable: first/last name, email, mobile, address. Username cannot be changed (use **Change password** for password).
+
 ---
 
 ## 5. Academic catalog (must exist before fees/enroll)

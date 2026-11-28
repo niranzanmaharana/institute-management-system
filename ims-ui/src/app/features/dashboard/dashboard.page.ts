@@ -33,6 +33,15 @@ export class DashboardPage implements OnInit {
   readonly error = signal<string | null>(null);
   readonly institutes = signal<InstituteDto[]>([]);
 
+  get welcomeName(): string {
+    const user = this.auth.user();
+    if (!user) {
+      return '';
+    }
+    const first = (user.firstName ?? '').trim();
+    return first || user.username;
+  }
+
   get showAttendance(): boolean {
     return (
       this.auth.hasPermission('attendance:mark') || this.auth.hasPermission('attendance:unlock')
