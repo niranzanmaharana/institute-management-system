@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AdminLayout } from './layout/admin-layout';
 import { DashboardPage } from './features/dashboard/dashboard.page';
 import { LoginPage } from './features/auth/login.page';
+import { ChangePasswordPage } from './features/auth/change-password.page';
 import { DesignSystemPage } from './features/design-system/design-system.page';
 import { StudentsListPage } from './features/students/students-list.page';
 import { StudentCreatePage } from './features/students/student-create.page';
@@ -74,6 +75,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'account/change-password',
+        component: ChangePasswordPage,
+        canActivate: [authGuard],
+      },
       {
         path: 'users',
         component: UsersListPage,

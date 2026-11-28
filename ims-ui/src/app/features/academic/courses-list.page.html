@@ -5,14 +5,14 @@
       <p>Tenant-scoped academic catalog</p>
     </div>
     <a routerLink="/courses/new">
-      <app-ui-button type="button">Add course</app-ui-button>
+      <app-ui-button type="button" icon="fa-plus">Add course</app-ui-button>
     </a>
   </header>
 
   <app-ui-card>
     <div class="toolbar">
       <app-ui-input label="Search" inputId="course-q" [(ngModel)]="q" />
-      <app-ui-button type="button" (click)="reload()">Search</app-ui-button>
+      <app-ui-button type="button" (click)="reload()" icon="fa-magnifying-glass">Search</app-ui-button>
     </div>
 
     @if (loading()) {
@@ -49,10 +49,10 @@
                 </td>
                 <td class="table__actions">
                   <a [routerLink]="['/courses', row.id]">
-                    <app-ui-button type="button">View</app-ui-button>
+                    <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
                   </a>
                   <a [routerLink]="['/courses', row.id, 'edit']">
-                    <app-ui-button type="button">Edit</app-ui-button>
+                    <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
                   </a>
                 </td>
               </tr>
@@ -74,10 +74,10 @@
             <p class="ops-card__meta">{{ row.name }}</p>
             <div class="ops-card__actions">
               <a [routerLink]="['/courses', row.id]">
-                <app-ui-button type="button">View</app-ui-button>
+                <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
               </a>
               <a [routerLink]="['/courses', row.id, 'edit']">
-                <app-ui-button type="button">Edit</app-ui-button>
+                <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
               </a>
             </div>
           </article>

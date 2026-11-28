@@ -1,6 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { UiCard } from '../../shared/ui-card';
 import { UiButton } from '../../shared/ui-button';
 import { EmptyState } from '../../shared/empty-state';
@@ -22,7 +21,6 @@ import {
   selector: 'app-attendance-session-page',
   imports: [
     RouterLink,
-    FormsModule,
     UiCard,
     UiButton,
     EmptyState,
@@ -47,6 +45,13 @@ export class AttendanceSessionPage implements OnInit {
   readonly batches = signal<Batch[]>([]);
   readonly busy = signal(false);
   readonly draftMarks = signal<Record<number, string>>({});
+
+  readonly statusOptions = [
+    { value: 'PRESENT', label: 'Present' },
+    { value: 'ABSENT', label: 'Absent' },
+    { value: 'LATE', label: 'Late' },
+    { value: 'EXCUSED', label: 'Excused' },
+  ] as const;
 
   get canMark(): boolean {
     return this.auth.hasPermission('attendance:mark');
@@ -119,6 +124,27 @@ export class AttendanceSessionPage implements OnInit {
 
   setMark(studentId: number, status: string): void {
     this.draftMarks.update((m) => ({ ...m, [studentId]: status }));
+  }
+
+  /** Apply one status to every eligible student (draft only — still Save marks). */
+  markAll(status: string): void {
+    const session = this.session();
+    if (!session || !this.editable) {
+      return;
+    }
+    const next: Record<number, string> = { ...this.draftMarks() };
+    for (const row of session.records) {
+      if (row.eligible) {
+        next[row.studentId] = status;
+      }
+    }
+    this.draftMarks.set(next);
+    this.toasts.info(`Marked all eligible as ${status.replace('_', ' ').toLowerCase()}. Save to keep.`);
+  }
+
+  /** Holiday = all Excused (excluded from attendance %). */
+  markHoliday(): void {
+    this.markAll('EXCUSED');
   }
 
   saveMarks(): void {

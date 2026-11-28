@@ -24,4 +24,7 @@ public interface AttendanceSessionJpaRepository extends JpaRepository<Attendance
 
   boolean existsByInstituteIdAndBatchIdAndSessionDateAndSubjectIdIsNull(
       Long instituteId, Long batchId, LocalDate sessionDate);
+
+  Optional<AttendanceSession> findByInstituteIdAndBatchIdAndSessionDateAndSubjectIdIsNull(
+      Long instituteId, Long batchId, LocalDate sessionDate);
 }

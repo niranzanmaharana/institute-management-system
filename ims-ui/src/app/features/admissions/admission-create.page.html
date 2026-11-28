@@ -28,7 +28,7 @@
               inputId="adm-appno"
               formControlName="applicationNo"
             />
-            <app-ui-button type="button" [loading]="generating()" (click)="generateApplicationNo()">
+            <app-ui-button type="button" [loading]="generating()" (click)="generateApplicationNo()" icon="fa-wand-magic-sparkles">
               Generate
             </app-ui-button>
           </div>
@@ -48,7 +48,7 @@
           <app-ui-input label="Phone" inputId="adm-phone" formControlName="phone" />
           <app-ui-input label="Email" inputId="adm-email" type="email" formControlName="email" />
         </div>
-        <app-ui-button type="submit" [loading]="submitting()" [block]="true">
+        <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-floppy-disk">
           Save admission
         </app-ui-button>
       </form>

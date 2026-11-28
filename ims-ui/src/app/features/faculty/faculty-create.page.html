@@ -15,7 +15,7 @@
           inputId="fac-code"
           formControlName="facultyCode"
         />
-        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()">
+        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()" icon="fa-wand-magic-sparkles">
           Generate
         </app-ui-button>
         <p class="hint">Leave blank to auto-generate on save (F + institute id + 5-digit sequence).</p>
@@ -36,7 +36,7 @@
         <app-ui-input label="Postal code" inputId="fac-a-postal" formControlName="postalCode" />
       </div>
 
-      <app-ui-button type="submit" [loading]="submitting()" [block]="true">Save faculty</app-ui-button>
+      <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-floppy-disk">Save faculty</app-ui-button>
     </form>
   </app-ui-card>
 </div>

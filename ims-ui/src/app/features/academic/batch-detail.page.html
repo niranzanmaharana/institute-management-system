@@ -7,7 +7,7 @@
     <div class="page__actions">
       <a routerLink="/batches">Back to list</a>
       @if (batch(); as row) {
-        <app-ui-button type="button" (click)="edit()">Edit</app-ui-button>
+        <app-ui-button type="button" (click)="edit()" icon="fa-pen">Edit</app-ui-button>
       }
     </div>
   </header>
@@ -69,8 +69,7 @@
                       <app-ui-button
                         type="button"
                         [loading]="removingId() === item.id"
-                        (click)="remove(item)"
-                      >
+                        (click)="remove(item)" icon="fa-trash">
                         Remove
                       </app-ui-button>
                     </td>
@@ -117,7 +116,7 @@
                 </select>
               </label>
             </div>
-            <app-ui-button type="submit" [loading]="assigning()" [block]="true">Assign</app-ui-button>
+            <app-ui-button type="submit" [loading]="assigning()" [block]="true" icon="fa-user-plus">Assign</app-ui-button>
           </form>
           @if (subjects().length === 0) {
             <p class="hint">Add subjects on the course to assign by subject. Until then, faculty is assigned to the whole batch.</p>

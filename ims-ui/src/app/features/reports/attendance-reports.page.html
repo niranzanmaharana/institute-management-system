@@ -32,12 +32,12 @@
             formControlName="thresholdPercent"
           />
         </label>
-        <app-ui-button type="submit" [loading]="loading()">Run</app-ui-button>
+        <app-ui-button type="submit" [loading]="loading()" icon="fa-play">Run</app-ui-button>
         @if (attendanceSummary()) {
-          <app-ui-button type="button" (click)="exportAttendanceCsv()">Export AT-02 CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportAttendanceCsv()" icon="fa-file-export">Export AT-02 CSV</app-ui-button>
         }
         @if (lowAttendance()?.students?.length) {
-          <app-ui-button type="button" (click)="exportLowAttendanceCsv()">Export AT-03 CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportLowAttendanceCsv()" icon="fa-file-export">Export AT-03 CSV</app-ui-button>
         }
       </form>
 

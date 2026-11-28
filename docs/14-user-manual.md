@@ -19,6 +19,8 @@
 
 After database migrations that add permissions, **log out and log in again** so your JWT includes the new rights.
 
+**Change your password:** open the avatar menu (top right) → **Change password** → enter current password and a new one (min 8 characters). Eye icons show/hide each password field. Available to every signed-in user.
+
 ---
 
 ## 1. Roles — who is who
@@ -397,26 +399,30 @@ JSON statement (same data) is also available to integrations at `GET /api/v1/fee
 
 | Role | Can |
 | --- | --- |
-| ADMIN | Create/mark any batch; submit; lock; unlock |
+| ADMIN | Mark any batch; submit; lock; unlock |
 | FACULTY | Mark **assigned** batches only (own sessions); submit; lock |
 | ACADEMIC_COORDINATOR | Unlock locked sessions (audited) |
 
 Requires `attendance:mark` / `attendance:unlock` in JWT — **re-login** after migration V19.
 
-**Where:** **Attendance** in the Operations nav (also Dashboard → Operations). On phone, sessions show as cards; on laptop as a table. Use **Filter by batch** to narrow the list.
+**Where:** **Attendance** in the Operations nav (also Dashboard → Operations).
+
+- **Laptop / tablet:** monthly spreadsheet (students × days).
+- **Phone:** one-day roster (pick the date, mark the list). Same APIs and rules.
 
 ### Steps
 
 1. Assign faculty to the batch (Batch detail → faculty) if a faculty user will mark.
-2. Open **Attendance** → pick batch + date → **Create session** (starts as **DRAFT**).
-3. Set each eligible student to Present / Absent / Late / Excused → **Save marks**.
-4. **Submit** (all eligible students must be marked).
-5. **Lock** when final.
-6. To correct a locked session: COORD/ADMIN **Unlock** (reason required) → edit → lock again.
+2. Open **Attendance** → choose **batch**.
+3. **Phone:** use **Prev day / Next day** (or the date picker). **Laptop:** navigate the **month** and set **Focus date** for bulk actions (defaults to today when in view).
+4. Mark a student: tap/click → choose **Present / Absent / Late / Excused** (or **Clear**). The first mark on a blank day **auto-creates** a DRAFT session. Future days are disabled; **LOCKED** days are read-only.
+5. Optional bulk for that date: **Mark all → Present / Absent / Holiday**. **Holiday** sets everyone Excused (excluded from %).
+6. Lifecycle: **Phone** shows Submit / Lock / Unlock on the day panel; **laptop** uses the column **⋯** menu (or **Open session**). Submit requires all eligible students marked.
+7. To correct a locked day: COORD/ADMIN **Unlock** → edit → lock again.
 
-**Eligible students:** ACTIVE enrollments whose activation date is on/before the session date (mid-course joiners appear from then on). Suspended/withdrawn are not listed.
+**Eligible students:** ACTIVE enrollments whose activation date is on/before that day (mid-course joiners appear from then on). Suspended/withdrawn are not listed.
 
-**Percentage:** (Present + Late) ÷ (Present + Late + Absent). Excused is **excluded** from the denominator. Batch summary shows a warning when below the course minimum (default 75%).
+**Percentage:** (Present + Late) ÷ (Present + Late + Absent). Excused is **excluded** from the denominator. Batch summary (session detail) shows a warning when below the course minimum (default 75%).
 
 ---
 
@@ -544,7 +550,7 @@ Limits: 500 rows, 2 MB.
 | Need discount | **Adjust** waiver/scholarship/discount |
 | Need aging / collection totals | **Finance reports** → pick dates → Export CSV |
 | Need a printable fee history | **Outstanding** → **Statement PDF** |
-| Need to take class attendance | **Attendance** → create session → mark → Submit → Lock |
+| Need to take class attendance | **Attendance** → pick batch/month → click cells → Submit → Lock |
 | Locked attendance needs a fix | COORD/ADMIN **Unlock** with reason, then edit |
 | Room already booked / faculty double-booked | Timetable rejects overlap — pick another room/time |
 | Need batch weekly schedule | **Timetable** → select batch → Week / day tabs |

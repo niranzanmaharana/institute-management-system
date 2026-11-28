@@ -9,6 +9,9 @@ export interface AuthUser {
   id: number;
   username: string;
   email: string;
+  /** Present once profile API returns person details; optional for now. */
+  firstName?: string | null;
+  lastName?: string | null;
   instituteId: number | null;
   instituteName?: string | null;
   instituteCode?: string | null;
@@ -41,6 +44,13 @@ export class AuthService {
     return this.http.post<AuthTokens>(`${environment.apiBaseUrl}/api/v1/auth/login`, body).pipe(
       tap((tokens) => this.persist(tokens)),
     );
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/v1/auth/change-password`, {
+      currentPassword,
+      newPassword,
+    });
   }
 
   logout(): void {

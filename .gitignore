@@ -21,8 +21,23 @@ npm-debug.log*
 
 # Env / secrets
 .env
-.env.local
+.env.*
+!.env.example
 *.pem
+*.p12
+*.jks
+*.key
+*.keystore
+credentials.json
+**/credentials*.json
+**/secrets/
+**/secret.*
+**/*secret*
+!**/*.md
+
+# Spring Boot profile / local overrides (may contain secrets)
+**/application-*.yml
+**/application-*.yaml
 
 # Generated OpenAPI dump (collection is kept)
 postman/openapi.json

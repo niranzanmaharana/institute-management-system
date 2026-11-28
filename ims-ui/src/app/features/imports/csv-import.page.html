@@ -52,7 +52,7 @@
       </p>
 
       <div class="toolbar">
-        <app-ui-button type="button" (click)="downloadTemplate()">Download template</app-ui-button>
+        <app-ui-button type="button" (click)="downloadTemplate()" icon="fa-download">Download template</app-ui-button>
       </div>
 
       <app-ui-file-dropzone
@@ -72,8 +72,7 @@
           type="button"
           [loading]="uploading()"
           [disabled]="!selectedFile()"
-          (click)="upload()"
-        >
+          (click)="upload()" icon="fa-upload">
           Upload &amp; import
         </app-ui-button>
       </div>
@@ -93,7 +92,7 @@
           <app-empty-state title="All rows imported" message="No error report needed." />
         } @else {
           <div class="actions">
-            <app-ui-button type="button" (click)="downloadErrorReport()">
+            <app-ui-button type="button" (click)="downloadErrorReport()" icon="fa-download">
               Download error report CSV
             </app-ui-button>
           </div>

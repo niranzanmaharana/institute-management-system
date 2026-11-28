@@ -48,4 +48,19 @@ public final class AttendanceDtos {
       long submittedCount,
       long lockedCount,
       List<StudentAttendanceSummary> students) {}
+
+  public record MonthMatrixResponse(
+      Long batchId,
+      int year,
+      int month,
+      List<MonthDayColumn> days,
+      List<MonthStudentRow> students,
+      List<MonthCell> cells) {}
+
+  public record MonthDayColumn(
+      LocalDate date, Long sessionId, String sessionStatus, boolean editable) {}
+
+  public record MonthStudentRow(Long studentId, String studentCode, String studentName) {}
+
+  public record MonthCell(Long studentId, LocalDate date, String status, boolean eligible) {}
 }

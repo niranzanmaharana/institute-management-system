@@ -2,100 +2,343 @@
   <header class="page__header">
     <div>
       <h1>Attendance</h1>
-      <p>Mark sessions DRAFT → SUBMITTED → LOCKED</p>
+      <p class="page__lede page__lede--desktop">Monthly grid — click a cell to mark Present / Absent / Late / Excused</p>
+      <p class="page__lede page__lede--mobile">Mark one day at a time — tap a student to set Present / Absent / Late / Excused</p>
     </div>
-    <app-ui-button type="button" (click)="reload()">Refresh</app-ui-button>
+    <app-ui-button type="button" (click)="reload()" icon="fa-arrows-rotate">Refresh</app-ui-button>
   </header>
 
-  @if (canMark) {
-    <app-ui-card>
-      <h2 class="section-title">New session</h2>
-      <form class="form" [formGroup]="createForm" (ngSubmit)="create()">
-        <label class="field" for="att-batch">
-          <span class="field__label">Batch</span>
-          <select id="att-batch" class="field__control" formControlName="batchId">
-            <option value="">Select batch</option>
-            @for (batch of batches(); track batch.id) {
-              <option [value]="batch.id">{{ batch.code }} — {{ batch.name }}</option>
-            }
-          </select>
-        </label>
-        <app-ui-datepicker label="Session date" inputId="att-date" formControlName="sessionDate" />
-        <app-ui-button type="submit" [loading]="creating()">Create session</app-ui-button>
-      </form>
-    </app-ui-card>
-  }
-
   <app-ui-card>
-    <div class="ops-toolbar">
-      <label class="field" for="att-filter-batch">
-        <span class="field__label">Filter by batch</span>
+    <div class="toolbar">
+      <label class="field" for="att-batch">
+        <span class="field__label">Batch</span>
         <select
-          id="att-filter-batch"
+          id="att-batch"
           class="field__control"
-          [ngModel]="filterBatchId()"
-          (ngModelChange)="onFilterBatch($event)"
+          [ngModel]="batchId()"
+          (ngModelChange)="onBatchChange($event)"
         >
-          <option value="">All batches</option>
+          <option value="">Select batch</option>
           @for (batch of batches(); track batch.id) {
             <option [value]="batch.id">{{ batch.code }} — {{ batch.name }}</option>
           }
         </select>
       </label>
+
+      <div class="month-nav desktop-only">
+        <button
+          type="button"
+          class="nav-icon-btn"
+          (click)="shiftMonth(-1)"
+          aria-label="Previous month"
+          title="Previous month"
+        >
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <strong class="month-nav__label">{{ monthLabel }}</strong>
+        <button
+          type="button"
+          class="nav-icon-btn"
+          (click)="shiftMonth(1)"
+          aria-label="Next month"
+          title="Next month"
+        >
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="desktop-only toolbar__datepicker">
+        <app-ui-datepicker
+          label="Focus date (bulk)"
+          inputId="att-focus"
+          [ngModel]="focusDate()"
+          (ngModelChange)="setFocusDate($event)"
+        />
+      </div>
     </div>
+
+    @if (canMark && matrix() && focusDayColumn()?.editable) {
+      <div class="bulk-bar">
+        <span class="bulk-bar__label">Mark all on {{ focusDate() }}</span>
+        <button type="button" class="bulk-btn bulk-btn--present" [disabled]="busy()" (click)="markAll('PRESENT')">
+          <i class="fa-solid fa-check" aria-hidden="true"></i>
+          Present
+        </button>
+        <button type="button" class="bulk-btn bulk-btn--absent" [disabled]="busy()" (click)="markAll('ABSENT')">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          Absent
+        </button>
+        <button type="button" class="bulk-btn bulk-btn--holiday" [disabled]="busy()" (click)="markAll('EXCUSED')">
+          <i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i>
+          Holiday
+        </button>
+        <p class="bulk-bar__hint muted">Holiday marks everyone Excused for the focus date.</p>
+      </div>
+    }
 
     @if (loading()) {
       <app-loading-state />
     } @else if (error()) {
       <app-error-state title="Failed to load" [message]="error()!" />
-    } @else if (rows().length === 0) {
-      <app-empty-state title="No sessions" message="Create a session for a batch to start marking." />
+    } @else if (!batchId()) {
+      <app-empty-state title="Select a batch" message="Choose a batch to open attendance." />
+    } @else if (!matrix() || matrix()!.students.length === 0) {
+      <app-empty-state
+        title="No students"
+        message="Activate enrollments in this batch to mark attendance."
+      />
     } @else {
-      <div class="table-wrap ops-table">
-        <table class="table">
+      <!-- Mobile: one day roster -->
+      <div class="day-roster mobile-only">
+        <div class="day-nav">
+          <button
+            type="button"
+            class="nav-icon-btn"
+            (click)="shiftFocusDay(-1)"
+            aria-label="Previous day"
+            title="Previous day"
+          >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <div class="day-nav__date">
+            <app-ui-datepicker
+              label="Date"
+              inputId="att-focus-mobile"
+              [ngModel]="focusDate()"
+              (ngModelChange)="onMobileDateChange($event)"
+            />
+          </div>
+          <button
+            type="button"
+            class="nav-icon-btn"
+            (click)="shiftFocusDay(1)"
+            aria-label="Next day"
+            title="Next day"
+          >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        @if (focusDayColumn(); as day) {
+          <div class="day-panel">
+            <div class="day-panel__meta">
+              <strong>{{ dayInitial(day.date) }} {{ dayNumber(day.date) }}</strong>
+              <span class="muted">{{ monthLabel }}</span>
+              @if (day.sessionStatus) {
+                <span class="day-status" [attr.data-tone]="statusTone(day.sessionStatus)">
+                  {{ day.sessionStatus }}
+                </span>
+              } @else {
+                <span class="muted">No session yet</span>
+              }
+              @if (isFuture(day.date)) {
+                <span class="muted">Future — read only</span>
+              }
+            </div>
+            <div class="day-panel__actions">
+              @if (day.sessionId) {
+                <a [routerLink]="['/attendance', day.sessionId]">
+                  <app-ui-button type="button" icon="fa-folder-open">Open session</app-ui-button>
+                </a>
+              }
+              @if (canMark && day.sessionStatus === 'DRAFT') {
+                <app-ui-button type="button" [loading]="busy()" (click)="runFocusLifecycle('submit')" icon="fa-paper-plane">
+                  Submit
+                </app-ui-button>
+              }
+              @if (canMark && day.sessionStatus === 'SUBMITTED') {
+                <app-ui-button type="button" [loading]="busy()" (click)="runFocusLifecycle('lock')" icon="fa-lock">
+                  Lock
+                </app-ui-button>
+              }
+              @if (canUnlock && day.sessionStatus === 'LOCKED') {
+                <app-ui-button type="button" [loading]="busy()" (click)="runFocusLifecycle('unlock')" icon="fa-lock-open">
+                  Unlock
+                </app-ui-button>
+              }
+            </div>
+          </div>
+
+          <div class="roster">
+            @for (student of matrix()!.students; track student.studentId) {
+              @let cell = cellFor(student.studentId, day.date);
+              <div
+                class="roster__row"
+                [class.roster__row--ineligible]="!cell?.eligible"
+                [class.roster__row--present]="cell?.status === 'PRESENT'"
+                [class.roster__row--absent]="cell?.status === 'ABSENT'"
+                [class.roster__row--late]="cell?.status === 'LATE'"
+                [class.roster__row--excused]="cell?.status === 'EXCUSED'"
+              >
+                <div class="roster__student">
+                  <span class="student-name">{{ student.studentName }}</span>
+                  <span class="student-code muted">{{ student.studentCode }}</span>
+                  @if (cell && !cell.eligible) {
+                    <span class="muted">Not eligible this day</span>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="cell-btn roster__mark"
+                  [disabled]="!canEditFocusCell(cell) || busy()"
+                  (click)="openFocusCellMenu($event, student)"
+                  [attr.aria-label]="'Mark ' + student.studentName + ' on ' + day.date"
+                >
+                  {{ statusLetter(cell?.status) || '—' }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Desktop / tablet: month grid -->
+      <div class="grid-wrap desktop-only">
+        <table class="att-grid">
           <thead>
             <tr>
-              <th>Session</th>
-              <th>Batch</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th></th>
+              <th class="att-grid__sticky">Student</th>
+              @for (day of matrix()!.days; track day.date) {
+                <th
+                  class="att-grid__day"
+                  [class.att-grid__day--focus]="isFocusDay(day.date)"
+                  [class.att-grid__day--future]="isFuture(day.date)"
+                  [class.att-grid__day--draft]="day.sessionStatus === 'DRAFT'"
+                  [class.att-grid__day--submitted]="day.sessionStatus === 'SUBMITTED'"
+                  [class.att-grid__day--locked]="day.sessionStatus === 'LOCKED'"
+                  [attr.data-status]="day.sessionStatus || null"
+                >
+                  <button
+                    type="button"
+                    class="day-head"
+                    (click)="setFocusDate(day.date)"
+                    [attr.aria-label]="
+                      day.date + (day.sessionStatus ? ', ' + day.sessionStatus : '')
+                    "
+                  >
+                    <span class="day-head__initial">{{ dayInitial(day.date) }}</span>
+                    <span class="day-head__num">{{ dayNumber(day.date) }}</span>
+                  </button>
+                  <div class="day-meta">
+                    @if (day.sessionStatus) {
+                      <button
+                        type="button"
+                        class="day-meta__more"
+                        (click)="toggleDayMenu(day.date, $event)"
+                        [attr.aria-label]="'Day actions — ' + day.sessionStatus"
+                      >
+                        <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                      </button>
+                      @if (dayMenuDate() === day.date) {
+                        <div class="day-menu" role="menu" (click)="$event.stopPropagation()">
+                          @if (day.sessionId) {
+                            <a
+                              class="day-menu__item"
+                              [routerLink]="['/attendance', day.sessionId]"
+                              (click)="closeMenus()"
+                            >
+                              Open session
+                            </a>
+                          }
+                          @if (canMark && day.sessionStatus === 'DRAFT') {
+                            <button
+                              type="button"
+                              class="day-menu__item"
+                              [disabled]="busy()"
+                              (click)="submitDay(day)"
+                            >
+                              Submit
+                            </button>
+                          }
+                          @if (canMark && day.sessionStatus === 'SUBMITTED') {
+                            <button
+                              type="button"
+                              class="day-menu__item"
+                              [disabled]="busy()"
+                              (click)="lockDay(day)"
+                            >
+                              Lock
+                            </button>
+                          }
+                          @if (canUnlock && day.sessionStatus === 'LOCKED') {
+                            <button
+                              type="button"
+                              class="day-menu__item"
+                              [disabled]="busy()"
+                              (click)="unlockDay(day)"
+                            >
+                              Unlock
+                            </button>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <span class="day-meta__spacer" aria-hidden="true"></span>
+                    }
+                  </div>
+                </th>
+              }
             </tr>
           </thead>
           <tbody>
-            @for (row of rows(); track row.id) {
+            @for (student of matrix()!.students; track student.studentId) {
               <tr>
-                <td>#{{ row.id }}</td>
-                <td>{{ batchLabel(row.batchId) }}</td>
-                <td>{{ row.sessionDate }}</td>
-                <td>
-                  <app-status-badge [label]="row.status" [tone]="statusTone(row.status)" />
-                </td>
-                <td class="table__actions">
-                  <a [routerLink]="['/attendance', row.id]">
-                    <app-ui-button type="button">Open</app-ui-button>
-                  </a>
-                </td>
+                <th class="att-grid__sticky att-grid__student">
+                  <span class="student-name" [attr.title]="student.studentName">{{
+                    student.studentName
+                  }}</span>
+                  <span class="student-code muted" [attr.title]="student.studentCode">{{
+                    student.studentCode
+                  }}</span>
+                </th>
+                @for (day of matrix()!.days; track day.date) {
+                  @let cell = cellFor(student.studentId, day.date);
+                  <td
+                    class="att-grid__cell"
+                    [class.att-grid__cell--focus]="isFocusDay(day.date)"
+                    [class.att-grid__cell--disabled]="!day.editable || !cell?.eligible"
+                    [class.att-grid__cell--present]="cell?.status === 'PRESENT'"
+                    [class.att-grid__cell--absent]="cell?.status === 'ABSENT'"
+                    [class.att-grid__cell--late]="cell?.status === 'LATE'"
+                    [class.att-grid__cell--excused]="cell?.status === 'EXCUSED'"
+                  >
+                    <button
+                      type="button"
+                      class="cell-btn"
+                      [disabled]="!canEditCell(day, cell) || busy()"
+                      (click)="openCellMenu($event, student, day)"
+                      [attr.aria-label]="'Mark ' + student.studentName + ' on ' + day.date"
+                    >
+                      {{ statusLetter(cell?.status) }}
+                    </button>
+                  </td>
+                }
               </tr>
             }
           </tbody>
         </table>
       </div>
-
-      <div class="ops-cards">
-        @for (row of rows(); track row.id) {
-          <article class="ops-card">
-            <div class="ops-card__row">
-              <p class="ops-card__title">Session #{{ row.id }}</p>
-              <app-status-badge [label]="row.status" [tone]="statusTone(row.status)" />
-            </div>
-            <p class="ops-card__meta">{{ batchLabel(row.batchId) }} · {{ row.sessionDate }}</p>
-            <a [routerLink]="['/attendance', row.id]">
-              <app-ui-button type="button">Open</app-ui-button>
-            </a>
-          </article>
-        }
-      </div>
     }
   </app-ui-card>
+
+  @if (cellMenu(); as menu) {
+    <div
+      class="cell-menu"
+      role="menu"
+      [style.top.px]="menu.top"
+      [style.left.px]="menu.left"
+      (click)="$event.stopPropagation()"
+    >
+      @for (opt of statusOptions; track opt.value) {
+        <button type="button" class="cell-menu__item" role="menuitem" (click)="chooseStatus(opt.value)">
+          <span class="cell-menu__letter" [attr.data-status]="opt.value">{{ opt.letter }}</span>
+          {{ opt.label }}
+        </button>
+      }
+      <button type="button" class="cell-menu__item cell-menu__item--clear" role="menuitem" (click)="clearStatus()">
+        <i class="fa-solid fa-eraser" aria-hidden="true"></i>
+        Clear
+      </button>
+    </div>
+  }
 </div>

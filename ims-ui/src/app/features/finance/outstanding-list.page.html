@@ -4,7 +4,7 @@
       <h1>Outstanding</h1>
       <p>Open fee accounts with balance due</p>
     </div>
-    <app-ui-button type="button" (click)="reload()">Refresh</app-ui-button>
+    <app-ui-button type="button" (click)="reload()" icon="fa-arrows-rotate">Refresh</app-ui-button>
   </header>
 
   @if (lastReceipt()) {
@@ -72,20 +72,19 @@
                 </td>
                 <td>
                   <div class="row-actions">
-                    <app-ui-button type="button" (click)="openCollect(row)">Collect</app-ui-button>
+                    <app-ui-button type="button" (click)="openCollect(row)" icon="fa-indian-rupee-sign">Collect</app-ui-button>
                     @if (canAdjust) {
-                      <app-ui-button type="button" (click)="openAdjust(row)">Adjust</app-ui-button>
+                      <app-ui-button type="button" (click)="openAdjust(row)" icon="fa-sliders">Adjust</app-ui-button>
                     }
-                    <app-ui-button type="button" (click)="openPayments(row)">Payments</app-ui-button>
+                    <app-ui-button type="button" (click)="openPayments(row)" icon="fa-indian-rupee-sign">Payments</app-ui-button>
                     <app-ui-button
                       type="button"
                       [loading]="statementDownloadingId() === row.id"
-                      (click)="downloadStatement(row)"
-                    >
+                      (click)="downloadStatement(row)" icon="fa-file-pdf">
                       Statement PDF
                     </app-ui-button>
                     <a routerLink="/refunds">
-                      <app-ui-button type="button">Refunds</app-ui-button>
+                      <app-ui-button type="button" icon="fa-rotate-left">Refunds</app-ui-button>
                     </a>
                   </div>
                 </td>
@@ -107,20 +106,19 @@
               {{ row.outstandingAmount }} {{ row.currency }}
             </p>
             <div class="ops-card__actions">
-              <app-ui-button type="button" (click)="openCollect(row)">Collect</app-ui-button>
+              <app-ui-button type="button" (click)="openCollect(row)" icon="fa-indian-rupee-sign">Collect</app-ui-button>
               @if (canAdjust) {
-                <app-ui-button type="button" (click)="openAdjust(row)">Adjust</app-ui-button>
+                <app-ui-button type="button" (click)="openAdjust(row)" icon="fa-sliders">Adjust</app-ui-button>
               }
-              <app-ui-button type="button" (click)="openPayments(row)">Payments</app-ui-button>
+              <app-ui-button type="button" (click)="openPayments(row)" icon="fa-indian-rupee-sign">Payments</app-ui-button>
               <app-ui-button
                 type="button"
                 [loading]="statementDownloadingId() === row.id"
-                (click)="downloadStatement(row)"
-              >
+                (click)="downloadStatement(row)" icon="fa-file-pdf">
                 Statement PDF
               </app-ui-button>
               <a routerLink="/refunds">
-                <app-ui-button type="button">Refunds</app-ui-button>
+                <app-ui-button type="button" icon="fa-rotate-left">Refunds</app-ui-button>
               </a>
             </div>
           </article>
@@ -159,8 +157,8 @@
       </ng-container>
     }
     <div modal-actions>
-      <app-ui-button type="button" (click)="closeCollect()">Cancel</app-ui-button>
-      <app-ui-button type="button" [loading]="paying()" (click)="collect()">Collect</app-ui-button>
+      <app-ui-button type="button" (click)="closeCollect()" icon="fa-xmark">Cancel</app-ui-button>
+      <app-ui-button type="button" [loading]="paying()" (click)="collect()" icon="fa-indian-rupee-sign">Collect</app-ui-button>
     </div>
   </app-ui-modal>
 
@@ -198,8 +196,8 @@
       </ng-container>
     }
     <div modal-actions>
-      <app-ui-button type="button" (click)="closeAdjust()">Cancel</app-ui-button>
-      <app-ui-button type="button" [loading]="adjusting()" (click)="applyAdjustment()">Apply</app-ui-button>
+      <app-ui-button type="button" (click)="closeAdjust()" icon="fa-xmark">Cancel</app-ui-button>
+      <app-ui-button type="button" [loading]="adjusting()" (click)="applyAdjustment()" icon="fa-check">Apply</app-ui-button>
     </div>
   </app-ui-modal>
 
@@ -238,8 +236,7 @@
                         <app-ui-button
                           type="button"
                           [loading]="reversingId() === payment.id"
-                          (click)="reversePayment(payment)"
-                        >
+                          (click)="reversePayment(payment)" icon="fa-rotate-left">
                           Reverse
                         </app-ui-button>
                       }
@@ -253,7 +250,7 @@
       </ng-container>
     }
     <div modal-actions>
-      <app-ui-button type="button" (click)="closePayments()">Close</app-ui-button>
+      <app-ui-button type="button" (click)="closePayments()" icon="fa-xmark">Close</app-ui-button>
     </div>
   </app-ui-modal>
 </div>

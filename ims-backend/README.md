@@ -14,7 +14,7 @@ Maven multi-module backend.
 # From repo: infra/docker compose up -d   (MinIO + Jaeger; MySQL optional — app uses local MySQL)
 # First time / after dependency changes: install modules into local .m2
 mvn -pl ims-common,ims-api,ims-gateway -am install -DskipTests
-mvn -pl ims-api spring-boot:run
+mvn -pl ims-api spring-boot:run -Dspring-boot.run.profiles=local
 mvn -pl ims-gateway spring-boot:run
 ```
 

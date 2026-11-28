@@ -39,7 +39,7 @@ Re-run: from `ims-ui`, with UI + gateway up — `npm run e2e:responsive`.
 | Refunds `/refunds` | ✅ | ✅ | ✅ | Cards ≤767 |
 | Finance reports `/finance-reports` | ✅ | ✅ | ✅ | Contained scroll OK |
 | Student reports `/reports/students` | ✅ | ✅ | ✅ | Contained scroll OK |
-| Attendance `/attendance` | ✅ | ✅ | ✅ | Cards ≤767 |
+| Attendance `/attendance` | ✅ | ✅ | ✅ | Phone ≤767: day roster; ≥768: month grid |
 | Timetable `/timetable` | ✅ | ✅ | ✅ | Agenda ≤1023; week ≥1024 |
 | Exams `/exams` | ✅ | ✅ | ✅ | Cards ≤767 |
 | Users `/users` | ✅ | ✅ | ✅ | Cards ≤767 |

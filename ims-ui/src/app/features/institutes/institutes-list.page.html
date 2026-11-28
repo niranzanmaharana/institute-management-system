@@ -5,7 +5,7 @@
       <p>Platform directory — open an institute for full details</p>
     </div>
     <a routerLink="/institutes/new">
-      <app-ui-button type="button">Add institute</app-ui-button>
+      <app-ui-button type="button" icon="fa-plus">Add institute</app-ui-button>
     </a>
   </header>
 
@@ -40,10 +40,10 @@
                 </td>
                 <td class="table__actions">
                   <a [routerLink]="['/institutes', row.id]">
-                    <app-ui-button type="button">View</app-ui-button>
+                    <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
                   </a>
                   <a [routerLink]="['/institutes', row.id, 'edit']">
-                    <app-ui-button type="button">Edit</app-ui-button>
+                    <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
                   </a>
                 </td>
               </tr>

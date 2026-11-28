@@ -1,8 +1,9 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
+import { ToastService } from '../shared/toast.service';
 import { InstituteService } from '../features/institutes/institute.service';
 
 const MOBILE_MAX = 767;
@@ -17,6 +18,7 @@ export class AdminLayout implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly institutesApi = inject(InstituteService);
+  private readonly toasts = inject(ToastService);
   readonly auth = inject(AuthService);
 
   /** Desktop: expanded vs icon rail. Mobile: drawer open vs closed. */
@@ -24,6 +26,7 @@ export class AdminLayout implements OnInit {
   readonly isMobile = signal(false);
   readonly reportsMenuOpen = signal(false);
   readonly reportsRouteActive = signal(false);
+  readonly userMenuOpen = signal(false);
   readonly brandLogoUrl = signal<string | null>(null);
   readonly brandTitle = signal('Skydash IMS');
 
@@ -43,6 +46,7 @@ export class AdminLayout implements OnInit {
       )
       .subscribe((e) => {
         this.syncReportsMenu(e.urlAfterRedirects);
+        this.userMenuOpen.set(false);
         if (this.isMobile()) {
           this.sidebarOpen.set(false);
         }
@@ -84,7 +88,54 @@ export class AdminLayout implements OnInit {
     this.sidebarOpen.set(true);
   }
 
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.userMenuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.userMenuOpen.set(false);
+  }
+
+  toggleUserMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.userMenuOpen.update((open) => !open);
+  }
+
+  displayName(): string {
+    const user = this.auth.user();
+    if (!user) {
+      return 'User';
+    }
+    const first = (user.firstName ?? '').trim();
+    const last = (user.lastName ?? '').trim();
+    if (first && last) {
+      return `${first} ${last}`;
+    }
+    if (first) {
+      return first;
+    }
+    return user.username || 'User';
+  }
+
+  avatarInitial(): string {
+    const name = this.displayName();
+    return (name.charAt(0) || 'U').toUpperCase();
+  }
+
+  closeUserMenu(): void {
+    this.userMenuOpen.set(false);
+  }
+
+  onDummyLink(event: Event, kind: 'profile'): void {
+    event.preventDefault();
+    this.userMenuOpen.set(false);
+    this.toasts.info('Update profile is coming soon.');
+  }
+
   logout(): void {
+    this.userMenuOpen.set(false);
     this.auth.logout();
   }
 

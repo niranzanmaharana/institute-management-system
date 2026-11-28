@@ -8,10 +8,10 @@
       <a routerLink="/courses">Back to list</a>
       @if (course(); as row) {
         <a [routerLink]="['/courses', row.id, 'edit']">
-          <app-ui-button type="button">Edit</app-ui-button>
+          <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
         </a>
         @if (row.status === 'ACTIVE') {
-          <app-ui-button type="button" [loading]="deactivating()" (click)="deactivate()">
+          <app-ui-button type="button" [loading]="deactivating()" (click)="deactivate()" icon="fa-ban">
             Deactivate
           </app-ui-button>
         }
@@ -83,7 +83,7 @@
           <app-ui-input label="Subject code (optional)" inputId="sub-code" formControlName="code" />
           <app-ui-input label="Subject name" inputId="sub-name" formControlName="name" />
         </div>
-        <app-ui-button type="submit" [loading]="subjectSubmitting()" [block]="true">Add subject</app-ui-button>
+        <app-ui-button type="submit" [loading]="subjectSubmitting()" [block]="true" icon="fa-plus">Add subject</app-ui-button>
       </form>
     </app-ui-card>
 
@@ -117,7 +117,7 @@
                   </td>
                   <td class="table__actions">
                     <a [routerLink]="['/fee-plans', plan.id, 'edit']">
-                      <app-ui-button type="button">Edit</app-ui-button>
+                      <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
                     </a>
                   </td>
                 </tr>
@@ -142,15 +142,14 @@
             <app-ui-button
               type="button"
               [loading]="generatingCategory()"
-              (click)="generateCategoryCode()"
-            >
+              (click)="generateCategoryCode()" icon="fa-wand-magic-sparkles">
               Generate
             </app-ui-button>
           </div>
           <div class="grid">
             <app-ui-input label="Category name" inputId="cat-name" formControlName="name" />
           </div>
-          <app-ui-button type="submit" [loading]="categorySubmitting()" [block]="true">
+          <app-ui-button type="submit" [loading]="categorySubmitting()" [block]="true" icon="fa-plus">
             Create category
           </app-ui-button>
         </form>
@@ -161,7 +160,7 @@
         <form class="form" [formGroup]="planForm" (ngSubmit)="createFeePlan()">
           <div class="code-field">
             <app-ui-input label="Plan code (optional)" inputId="fp-code" formControlName="code" />
-            <app-ui-button type="button" [loading]="generatingPlan()" (click)="generatePlanCode()">
+            <app-ui-button type="button" [loading]="generatingPlan()" (click)="generatePlanCode()" icon="fa-wand-magic-sparkles">
               Generate
             </app-ui-button>
           </div>
@@ -194,7 +193,7 @@
               formControlName="dueOffsetDays"
             />
           </div>
-          <app-ui-button type="submit" [loading]="planSubmitting()" [block]="true">
+          <app-ui-button type="submit" [loading]="planSubmitting()" [block]="true" icon="fa-floppy-disk">
             Save fee plan
           </app-ui-button>
         </form>
@@ -211,15 +210,14 @@
               <app-ui-button
                 type="button"
                 [loading]="generatingCategory()"
-                (click)="generateCategoryCode()"
-              >
+                (click)="generateCategoryCode()" icon="fa-wand-magic-sparkles">
                 Generate
               </app-ui-button>
             </div>
             <div class="grid">
               <app-ui-input label="Category name" inputId="cat2-name" formControlName="name" />
             </div>
-            <app-ui-button type="submit" [loading]="categorySubmitting()" [block]="true">
+            <app-ui-button type="submit" [loading]="categorySubmitting()" [block]="true" icon="fa-plus">
               Create category
             </app-ui-button>
           </form>

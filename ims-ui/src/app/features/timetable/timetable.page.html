@@ -12,7 +12,7 @@
       <form class="form form--inline" [formGroup]="roomForm" (ngSubmit)="createRoom()">
         <app-ui-input label="Name" inputId="room-name" formControlName="name" />
         <app-ui-input label="Capacity" inputId="room-cap" type="number" formControlName="capacity" />
-        <app-ui-button type="submit" [loading]="busy()">Add room</app-ui-button>
+        <app-ui-button type="submit" [loading]="busy()" icon="fa-plus">Add room</app-ui-button>
       </form>
       <p class="muted">Room code is assigned automatically (e.g. R1-00001).</p>
     }
@@ -44,7 +44,7 @@
                 </td>
                 <td>
                   @if (canWrite && room.status === 'ACTIVE') {
-                    <app-ui-button type="button" (click)="deactivateRoom(room)">Deactivate</app-ui-button>
+                    <app-ui-button type="button" (click)="deactivateRoom(room)" icon="fa-ban">Deactivate</app-ui-button>
                   }
                 </td>
               </tr>
@@ -64,7 +64,7 @@
             </div>
             <p class="ops-card__meta">Capacity {{ room.capacity }}</p>
             @if (canWrite && room.status === 'ACTIVE') {
-              <app-ui-button type="button" (click)="deactivateRoom(room)">Deactivate</app-ui-button>
+              <app-ui-button type="button" (click)="deactivateRoom(room)" icon="fa-ban">Deactivate</app-ui-button>
             }
           </article>
         }
@@ -121,7 +121,7 @@
         </label>
         <app-ui-datepicker label="Start" inputId="tt-start" mode="time" formControlName="startTime" />
         <app-ui-datepicker label="End" inputId="tt-end" mode="time" formControlName="endTime" />
-        <app-ui-button type="submit" [loading]="busy()">Add slot</app-ui-button>
+        <app-ui-button type="submit" [loading]="busy()" icon="fa-plus">Add slot</app-ui-button>
       </form>
     }
 
@@ -169,7 +169,7 @@
                   <p class="muted">{{ slot.facultyName }}</p>
                 }
                 @if (canWrite) {
-                  <app-ui-button type="button" (click)="cancelSlot(slot)">Cancel</app-ui-button>
+                  <app-ui-button type="button" (click)="cancelSlot(slot)" icon="fa-xmark">Cancel</app-ui-button>
                 }
               </article>
             } @empty {
@@ -189,7 +189,7 @@
               <p class="muted">{{ slot.facultyName }}</p>
             }
             @if (canWrite) {
-              <app-ui-button type="button" (click)="cancelSlot(slot)">Cancel</app-ui-button>
+              <app-ui-button type="button" (click)="cancelSlot(slot)" icon="fa-xmark">Cancel</app-ui-button>
             }
           </article>
         }
@@ -204,7 +204,7 @@
               <p class="muted">{{ slot.facultyName }}</p>
             }
             @if (canWrite) {
-              <app-ui-button type="button" (click)="cancelSlot(slot)">Cancel</app-ui-button>
+              <app-ui-button type="button" (click)="cancelSlot(slot)" icon="fa-xmark">Cancel</app-ui-button>
             }
           </article>
         } @empty {

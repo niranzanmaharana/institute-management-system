@@ -28,7 +28,7 @@
         <form class="form" [formGroup]="yearForm" (ngSubmit)="createYear()">
           <div class="code-field">
             <app-ui-input label="Year code (optional)" inputId="ay-code" formControlName="code" />
-            <app-ui-button type="button" [loading]="generatingYear()" (click)="generateYearCode()">
+            <app-ui-button type="button" [loading]="generatingYear()" (click)="generateYearCode()" icon="fa-wand-magic-sparkles">
               Generate
             </app-ui-button>
           </div>
@@ -37,7 +37,7 @@
             <app-ui-datepicker label="Start date" inputId="ay-start" formControlName="startDate" />
             <app-ui-datepicker label="End date" inputId="ay-end" formControlName="endDate" />
           </div>
-          <app-ui-button type="submit" [loading]="yearSubmitting()" [block]="true">
+          <app-ui-button type="submit" [loading]="yearSubmitting()" [block]="true" icon="fa-plus">
             Create academic year
           </app-ui-button>
         </form>
@@ -67,8 +67,7 @@
               <app-ui-button
                 type="button"
                 [loading]="generatingBatch()"
-                (click)="generateBatchCode()"
-              >
+                (click)="generateBatchCode()" icon="fa-wand-magic-sparkles">
                 Generate
               </app-ui-button>
             </div>
@@ -86,7 +85,7 @@
             />
             <app-ui-datepicker label="End date" inputId="batch-end" formControlName="endDate" />
           </div>
-          <app-ui-button type="submit" [loading]="submitting()" [block]="true">Save batch</app-ui-button>
+          <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-floppy-disk">Save batch</app-ui-button>
         </form>
 
         <details class="more">
@@ -94,7 +93,7 @@
           <form class="form" [formGroup]="yearForm" (ngSubmit)="createYear()">
             <div class="code-field">
               <app-ui-input label="Year code (optional)" inputId="ay2-code" formControlName="code" />
-              <app-ui-button type="button" [loading]="generatingYear()" (click)="generateYearCode()">
+              <app-ui-button type="button" [loading]="generatingYear()" (click)="generateYearCode()" icon="fa-wand-magic-sparkles">
                 Generate
               </app-ui-button>
             </div>
@@ -107,7 +106,7 @@
               />
               <app-ui-datepicker label="End date" inputId="ay2-end" formControlName="endDate" />
             </div>
-            <app-ui-button type="submit" [loading]="yearSubmitting()" [block]="true">
+            <app-ui-button type="submit" [loading]="yearSubmitting()" [block]="true" icon="fa-plus">
               Create academic year
             </app-ui-button>
           </form>

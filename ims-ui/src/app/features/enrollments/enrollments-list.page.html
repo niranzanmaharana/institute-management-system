@@ -7,7 +7,7 @@
     <div class="page__actions">
       @if (auth.hasPermission('course:write') || auth.hasPermission('enrollment:write')) {
         <a routerLink="/enrollments/new">
-          <app-ui-button type="button">New enrollment</app-ui-button>
+          <app-ui-button type="button" icon="fa-plus">New enrollment</app-ui-button>
         </a>
       }
     </div>
@@ -45,7 +45,7 @@
                 </td>
                 <td class="table__actions">
                   <a [routerLink]="['/enrollments', row.id]">
-                    <app-ui-button type="button">View</app-ui-button>
+                    <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
                   </a>
                 </td>
               </tr>
@@ -65,7 +65,7 @@
               Student #{{ row.studentId }} · Batch #{{ row.batchId }} · Course #{{ row.courseId }}
             </p>
             <a [routerLink]="['/enrollments', row.id]">
-              <app-ui-button type="button">View</app-ui-button>
+              <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
             </a>
           </article>
         }

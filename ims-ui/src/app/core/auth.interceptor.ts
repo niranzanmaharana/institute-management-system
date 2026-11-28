@@ -4,14 +4,20 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
+function isPublicAuthUrl(url: string): boolean {
+  return (
+    url.includes('/api/v1/auth/login') || url.includes('/api/v1/auth/refresh')
+  );
+}
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const token = auth.accessToken();
-  const isAuthApi = req.url.includes('/api/v1/auth/');
+  const publicAuth = isPublicAuthUrl(req.url);
 
   const outbound =
-    !token || isAuthApi
+    !token || publicAuth
       ? req
       : req.clone({
           setHeaders: { Authorization: `Bearer ${token}` },
@@ -22,7 +28,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (
         err instanceof HttpErrorResponse &&
         err.status === 401 &&
-        !isAuthApi &&
+        !publicAuth &&
         auth.isAuthenticated()
       ) {
         auth.clearLocalSession();

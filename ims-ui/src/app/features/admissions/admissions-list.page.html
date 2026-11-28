@@ -6,11 +6,11 @@
     </div>
     <div class="page__actions">
       <a routerLink="/enquiries">
-        <app-ui-button type="button">Enquiries</app-ui-button>
+        <app-ui-button type="button" icon="fa-comments">Enquiries</app-ui-button>
       </a>
       @if (auth.hasPermission('admission:write')) {
         <a routerLink="/admissions/new">
-          <app-ui-button type="button">New application</app-ui-button>
+          <app-ui-button type="button" icon="fa-plus">New application</app-ui-button>
         </a>
       }
     </div>
@@ -25,7 +25,7 @@
         [options]="statusOptions"
         [(ngModel)]="status"
       />
-      <app-ui-button type="button" (click)="search()">Search</app-ui-button>
+      <app-ui-button type="button" (click)="search()" icon="fa-magnifying-glass">Search</app-ui-button>
     </div>
 
     @if (loading()) {
@@ -69,7 +69,7 @@
                 </td>
                 <td class="table__actions">
                   <a [routerLink]="['/admissions', row.id]">
-                    <app-ui-button type="button">View</app-ui-button>
+                    <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
                   </a>
                 </td>
               </tr>
@@ -93,7 +93,7 @@
               · {{ courseLabel(row.courseId) }}
             </p>
             <a [routerLink]="['/admissions', row.id]">
-              <app-ui-button type="button">View</app-ui-button>
+              <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
             </a>
           </article>
         }

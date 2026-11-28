@@ -32,8 +32,8 @@
 
     <app-ui-card title="Actions & status">
       <div class="stack">
-        <app-ui-button type="button" (click)="showToast()">Show toast</app-ui-button>
-        <app-ui-button type="button" (click)="openModal()">Open modal</app-ui-button>
+        <app-ui-button type="button" (click)="showToast()" icon="fa-bell">Show toast</app-ui-button>
+        <app-ui-button type="button" (click)="openModal()" icon="fa-window-maximize">Open modal</app-ui-button>
         <app-status-badge label="ACTIVE" tone="success" />
       </div>
     </app-ui-card>
@@ -74,7 +74,7 @@
   <app-ui-modal [open]="modalOpen()" title="Sample dialog" (closed)="closeModal()">
     <p>Focus is trapped while open. Press Escape or use Close.</p>
     <div modal-actions>
-      <app-ui-button type="button" (click)="closeModal()">Close</app-ui-button>
+      <app-ui-button type="button" (click)="closeModal()" icon="fa-xmark">Close</app-ui-button>
     </div>
   </app-ui-modal>
 </div>

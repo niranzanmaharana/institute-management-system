@@ -6,7 +6,7 @@
     </div>
     @if (auth.hasPermission('staff:write')) {
       <a routerLink="/staff/new">
-        <app-ui-button type="button">Add staff</app-ui-button>
+        <app-ui-button type="button" icon="fa-plus">Add staff</app-ui-button>
       </a>
     }
   </header>
@@ -20,7 +20,7 @@
         [options]="statusOptions"
         [(ngModel)]="status"
       />
-      <app-ui-button type="button" (click)="search()">Search</app-ui-button>
+      <app-ui-button type="button" (click)="search()" icon="fa-magnifying-glass">Search</app-ui-button>
     </div>
 
     @if (loading()) {
@@ -53,11 +53,11 @@
                 </td>
                 <td class="table__actions">
                   <a [routerLink]="['/staff', row.id]">
-                    <app-ui-button type="button">View</app-ui-button>
+                    <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
                   </a>
                   @if (auth.hasPermission('staff:write') && row.status === 'ACTIVE') {
                     <a [routerLink]="['/staff', row.id, 'edit']">
-                      <app-ui-button type="button">Edit</app-ui-button>
+                      <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
                     </a>
                   }
                 </td>
@@ -77,11 +77,11 @@
             <p class="ops-card__meta">{{ row.firstName }} {{ row.lastName }} · {{ row.designation || '—' }}</p>
             <div class="ops-card__actions">
               <a [routerLink]="['/staff', row.id]">
-                <app-ui-button type="button">View</app-ui-button>
+                <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
               </a>
               @if (auth.hasPermission('staff:write') && row.status === 'ACTIVE') {
                 <a [routerLink]="['/staff', row.id, 'edit']">
-                  <app-ui-button type="button">Edit</app-ui-button>
+                  <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
                 </a>
               }
             </div>

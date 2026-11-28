@@ -40,7 +40,7 @@ docker compose up -d minio
 # Backend — install modules once, then run API + gateway
 cd ../ims-backend
 mvn -pl ims-common,ims-api,ims-gateway -am install -DskipTests
-mvn -pl ims-api spring-boot:run
+mvn -pl ims-api spring-boot:run -Dspring-boot.run.profiles=local
 # separate terminal:
 mvn -pl ims-gateway spring-boot:run
 

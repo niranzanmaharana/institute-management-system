@@ -44,9 +44,9 @@
           <span class="field__label">Search</span>
           <input class="field__control" type="text" formControlName="q" />
         </label>
-        <app-ui-button type="submit" [loading]="loadingStudents()">Run</app-ui-button>
+        <app-ui-button type="submit" [loading]="loadingStudents()" icon="fa-play">Run</app-ui-button>
         @if (students().length) {
-          <app-ui-button type="button" (click)="exportStudentsCsv()">Export CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportStudentsCsv()" icon="fa-file-export">Export CSV</app-ui-button>
         }
       </form>
       @if (loadingStudents()) {
@@ -95,9 +95,9 @@
             }
           </select>
         </label>
-        <app-ui-button type="submit" [loading]="loadingCounts()">Run</app-ui-button>
+        <app-ui-button type="submit" [loading]="loadingCounts()" icon="fa-play">Run</app-ui-button>
         @if (activeCounts().length) {
-          <app-ui-button type="button" (click)="exportActiveCountsCsv()">Export CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportActiveCountsCsv()" icon="fa-file-export">Export CSV</app-ui-button>
         }
       </form>
       @if (loadingCounts()) {
@@ -157,9 +157,9 @@
             }
           </select>
         </label>
-        <app-ui-button type="submit" [loading]="loadingWithdrawals()">Run</app-ui-button>
+        <app-ui-button type="submit" [loading]="loadingWithdrawals()" icon="fa-play">Run</app-ui-button>
         @if (withdrawals().length) {
-          <app-ui-button type="button" (click)="exportWithdrawalsCsv()">Export CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportWithdrawalsCsv()" icon="fa-file-export">Export CSV</app-ui-button>
         }
       </form>
       @if (loadingWithdrawals()) {
@@ -217,9 +217,9 @@
             <option value="CANCELLED">CANCELLED</option>
           </select>
         </label>
-        <app-ui-button type="submit" [loading]="loadingRoster()">Run</app-ui-button>
+        <app-ui-button type="submit" [loading]="loadingRoster()" icon="fa-play">Run</app-ui-button>
         @if (roster().length) {
-          <app-ui-button type="button" (click)="exportRosterCsv()">Export CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportRosterCsv()" icon="fa-file-export">Export CSV</app-ui-button>
         }
       </form>
       @if (loadingRoster()) {

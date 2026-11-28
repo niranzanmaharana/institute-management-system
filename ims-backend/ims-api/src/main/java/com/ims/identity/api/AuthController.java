@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +39,10 @@ public class AuthController {
   public record RefreshRequest(@NotBlank String refreshToken) {}
 
   public record LogoutRequest(String refreshToken) {}
+
+  public record ChangePasswordRequest(
+      @NotBlank String currentPassword,
+      @NotBlank @Size(min = 8, max = 72) String newPassword) {}
 
   @PostMapping("/login")
   @Operation(summary = "Login (omit instituteCode for PLATFORM_ADMIN)")
@@ -69,5 +74,16 @@ public class AuthController {
   @SecurityRequirement(name = "bearer-jwt")
   public UserView me(@AuthenticationPrincipal ImsUserPrincipal principal) {
     return authService.me(principal.getUserId());
+  }
+
+  @PostMapping("/change-password")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @Operation(summary = "Change password for the signed-in user")
+  @SecurityRequirement(name = "bearer-jwt")
+  public void changePassword(
+      @AuthenticationPrincipal ImsUserPrincipal principal,
+      @Valid @RequestBody ChangePasswordRequest request) {
+    authService.changePassword(
+        principal.getUserId(), request.currentPassword(), request.newPassword());
   }
 }

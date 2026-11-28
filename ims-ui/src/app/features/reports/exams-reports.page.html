@@ -32,9 +32,9 @@
             }
           </select>
         </label>
-        <app-ui-button type="submit" [loading]="loading()">Run</app-ui-button>
+        <app-ui-button type="submit" [loading]="loading()" icon="fa-play">Run</app-ui-button>
         @if (examResults().length) {
-          <app-ui-button type="button" (click)="exportCsv()">Export CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportCsv()" icon="fa-file-export">Export CSV</app-ui-button>
         }
       </form>
       @if (loading()) {

@@ -205,6 +205,87 @@ class AuthControllerIT {
   }
 
   @Test
+  void shouldChangePasswordForSignedInUser() throws Exception {
+    MvcResult login =
+        mockMvc
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"admin","password":"Password@123","instituteCode":"DEMO_B"}
+                        """))
+            .andExpect(status().isOk())
+            .andReturn();
+    String accessToken =
+        objectMapper
+            .readTree(login.getResponse().getContentAsString())
+            .path("accessToken")
+            .asText();
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/change-password")
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"currentPassword":"wrong","newPassword":"Password@456"}
+                    """))
+        .andExpect(status().isBadRequest());
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/change-password")
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"currentPassword":"Password@123","newPassword":"Password@456"}
+                    """))
+        .andExpect(status().isNoContent());
+
+    mockMvc
+        .perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"username":"admin","password":"Password@123","instituteCode":"DEMO_B"}
+                    """))
+        .andExpect(status().isUnauthorized());
+
+    MvcResult relogin =
+        mockMvc
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"admin","password":"Password@456","instituteCode":"DEMO_B"}
+                        """))
+            .andExpect(status().isOk())
+            .andReturn();
+    String newAccess =
+        objectMapper
+            .readTree(relogin.getResponse().getContentAsString())
+            .path("accessToken")
+            .asText();
+
+    // Restore demo password so other tests stay stable.
+    mockMvc
+        .perform(
+            post("/api/v1/auth/change-password")
+                .header("Authorization", "Bearer " + newAccess)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"currentPassword":"Password@456","newPassword":"Password@123"}
+                    """))
+        .andExpect(status().isNoContent());
+  }
+
+  @Test
   void shouldRejectInactiveUser() throws Exception {
     Long instituteId = instituteJpaRepository.findByCode("DEMO_A").orElseThrow().getId();
     UserAccount user =

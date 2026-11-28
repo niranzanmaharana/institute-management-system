@@ -13,16 +13,16 @@
     <div class="actions">
       @if (session(); as s) {
         @if (editable) {
-          <app-ui-button type="button" [loading]="busy()" (click)="saveMarks()">Save marks</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="saveMarks()" icon="fa-floppy-disk">Save marks</app-ui-button>
         }
         @if (canMark && s.status === 'DRAFT') {
-          <app-ui-button type="button" [loading]="busy()" (click)="submit()">Submit</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="submit()" icon="fa-paper-plane">Submit</app-ui-button>
         }
         @if (canMark && s.status === 'SUBMITTED') {
-          <app-ui-button type="button" [loading]="busy()" (click)="lock()">Lock</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="lock()" icon="fa-lock">Lock</app-ui-button>
         }
         @if (canUnlock && s.status === 'LOCKED') {
-          <app-ui-button type="button" [loading]="busy()" (click)="unlock()">Unlock</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="unlock()" icon="fa-lock-open">Unlock</app-ui-button>
         }
       }
     </div>
@@ -40,46 +40,76 @@
           message="Activate enrollments in this batch on or before the session date."
         />
       } @else {
-        <div class="table-wrap">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of s.records; track trackRecord($index, row)) {
-                <tr>
-                  <td>
-                    {{ row.studentCode }} — {{ row.studentName }}
-                    @if (!row.eligible) {
-                      <span class="muted">(not eligible)</span>
-                    }
-                  </td>
-                  <td>
-                    @if (editable && row.eligible) {
-                      <select
-                        class="field__control"
-                        [ngModel]="draftMarks()[row.studentId]"
-                        (ngModelChange)="setMark(row.studentId, $event)"
-                      >
-                        <option value="PRESENT">Present</option>
-                        <option value="ABSENT">Absent</option>
-                        <option value="LATE">Late</option>
-                        <option value="EXCUSED">Excused</option>
-                      </select>
-                    } @else {
-                      <app-status-badge
-                        [label]="row.status || 'UNMARKED'"
-                        [tone]="tone(row.status)"
+        @if (editable) {
+          <div class="bulk-bar" role="group" aria-label="Mark all students">
+            <span class="bulk-bar__label">Mark all</span>
+            <button type="button" class="bulk-btn bulk-btn--present" (click)="markAll('PRESENT')">
+              <i class="fa-solid fa-check" aria-hidden="true"></i>
+              Present
+            </button>
+            <button type="button" class="bulk-btn bulk-btn--absent" (click)="markAll('ABSENT')">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              Absent
+            </button>
+            <button
+              type="button"
+              class="bulk-btn bulk-btn--holiday"
+              title="Sets every eligible student to Excused (excluded from attendance %)"
+              (click)="markHoliday()"
+            >
+              <i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i>
+              Holiday
+            </button>
+            <p class="bulk-bar__hint muted">
+              Holiday marks everyone Excused (not counted in %). Then Save marks.
+            </p>
+          </div>
+        }
+
+        <div class="roster">
+          @for (row of s.records; track trackRecord($index, row)) {
+            <div class="roster__row" [class.roster__row--ineligible]="!row.eligible">
+              <div class="roster__student">
+                <span class="roster__name">{{ row.studentCode }} — {{ row.studentName }}</span>
+                @if (!row.eligible) {
+                  <span class="muted">(not eligible)</span>
+                }
+              </div>
+              @if (editable && row.eligible) {
+                <div
+                  class="status-seg"
+                  role="radiogroup"
+                  [attr.aria-label]="'Attendance for ' + row.studentName"
+                >
+                  @for (opt of statusOptions; track opt.value) {
+                    <label
+                      class="status-seg__opt"
+                      [class.status-seg__opt--present]="opt.value === 'PRESENT'"
+                      [class.status-seg__opt--absent]="opt.value === 'ABSENT'"
+                      [class.status-seg__opt--late]="opt.value === 'LATE'"
+                      [class.status-seg__opt--excused]="opt.value === 'EXCUSED'"
+                      [class.status-seg__opt--active]="draftMarks()[row.studentId] === opt.value"
+                    >
+                      <input
+                        type="radio"
+                        class="status-seg__input"
+                        [name]="'att-' + row.studentId"
+                        [value]="opt.value"
+                        [checked]="draftMarks()[row.studentId] === opt.value"
+                        (change)="setMark(row.studentId, opt.value)"
                       />
-                    }
-                  </td>
-                </tr>
+                      {{ opt.label }}
+                    </label>
+                  }
+                </div>
+              } @else {
+                <app-status-badge
+                  [label]="row.status || 'UNMARKED'"
+                  [tone]="tone(row.status)"
+                />
               }
-            </tbody>
-          </table>
+            </div>
+          }
         </div>
       }
     }

@@ -4,7 +4,7 @@
       <h1>Exams</h1>
       <p>Schedule → draft marks → publish → lock</p>
     </div>
-    <app-ui-button type="button" (click)="reload()">Refresh</app-ui-button>
+    <app-ui-button type="button" (click)="reload()" icon="fa-arrows-rotate">Refresh</app-ui-button>
   </header>
 
   @if (canMark) {
@@ -22,7 +22,7 @@
         </label>
         <app-ui-input label="Name" inputId="ex-name" formControlName="name" />
         <app-ui-datepicker label="Exam date" inputId="ex-date" formControlName="examDate" />
-        <app-ui-button type="submit" [loading]="creating()">Create exam</app-ui-button>
+        <app-ui-button type="submit" [loading]="creating()" icon="fa-plus">Create exam</app-ui-button>
       </form>
     </app-ui-card>
   }
@@ -72,7 +72,7 @@
                 <td><app-status-badge [label]="row.status" [tone]="statusTone(row.status)" /></td>
                 <td class="table__actions">
                   <a [routerLink]="['/exams', row.id]">
-                    <app-ui-button type="button">Open</app-ui-button>
+                    <app-ui-button type="button" icon="fa-folder-open">Open</app-ui-button>
                   </a>
                 </td>
               </tr>
@@ -90,7 +90,7 @@
             </div>
             <p class="ops-card__meta">{{ batchLabel(row.batchId) }} · {{ row.examDate }}</p>
             <a [routerLink]="['/exams', row.id]">
-              <app-ui-button type="button">Open</app-ui-button>
+              <app-ui-button type="button" icon="fa-folder-open">Open</app-ui-button>
             </a>
           </article>
         }

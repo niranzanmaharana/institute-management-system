@@ -4,7 +4,7 @@
       <h1>Finance reports</h1>
       <p>Aging, collections, outstanding, and financial years</p>
     </div>
-    <app-ui-button type="button" (click)="reload()">Refresh</app-ui-button>
+    <app-ui-button type="button" (click)="reload()" icon="fa-arrows-rotate">Refresh</app-ui-button>
   </header>
 
   <app-ui-card>
@@ -12,7 +12,7 @@
     <form class="form form--inline" [formGroup]="rangeForm" (ngSubmit)="reload()">
       <app-ui-datepicker label="From" inputId="rep-from" formControlName="from" />
       <app-ui-datepicker label="To" inputId="rep-to" formControlName="to" />
-      <app-ui-button type="submit">Apply</app-ui-button>
+      <app-ui-button type="submit" icon="fa-check">Apply</app-ui-button>
     </form>
   </app-ui-card>
 
@@ -26,7 +26,7 @@
     <app-ui-card>
       <div class="section-head">
         <h2 class="section-title">Aging outstanding (RP-FI-04)</h2>
-        <app-ui-button type="button" (click)="exportAgingCsv()">Export CSV</app-ui-button>
+        <app-ui-button type="button" (click)="exportAgingCsv()" icon="fa-file-export">Export CSV</app-ui-button>
       </div>
       @if (aging(); as report) {
         <p class="muted">As of {{ report.asOf }}</p>
@@ -86,7 +86,7 @@
     <app-ui-card>
       <div class="section-head">
         <h2 class="section-title">Outstanding fees (RP-FI-03)</h2>
-        <app-ui-button type="button" (click)="exportOutstandingCsv()">Export CSV</app-ui-button>
+        <app-ui-button type="button" (click)="exportOutstandingCsv()" icon="fa-file-export">Export CSV</app-ui-button>
       </div>
       @if (outstanding().length === 0) {
         <app-empty-state title="Nothing outstanding" message="All accounts settled." />
@@ -119,7 +119,7 @@
     <app-ui-card>
       <div class="section-head">
         <h2 class="section-title">Daily collection (RP-FI-01)</h2>
-        <app-ui-button type="button" (click)="exportDailyCsv()">Export CSV</app-ui-button>
+        <app-ui-button type="button" (click)="exportDailyCsv()" icon="fa-file-export">Export CSV</app-ui-button>
       </div>
       @if (daily().length === 0) {
         <app-empty-state title="No collections" message="No SUCCESS payments in this range." />
@@ -151,7 +151,7 @@
       <app-ui-card>
         <div class="section-head">
           <h2 class="section-title">By method (RP-FI-02)</h2>
-          <app-ui-button type="button" (click)="exportMethodCsv()">CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportMethodCsv()" icon="fa-file-csv">CSV</app-ui-button>
         </div>
         @if (byMethod().length === 0) {
           <app-empty-state title="No data" message="No payments in range." />
@@ -182,7 +182,7 @@
       <app-ui-card>
         <div class="section-head">
           <h2 class="section-title">By category (RP-FI-08)</h2>
-          <app-ui-button type="button" (click)="exportCategoryCsv()">CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportCategoryCsv()" icon="fa-file-csv">CSV</app-ui-button>
         </div>
         @if (byCategory().length === 0) {
           <app-empty-state title="No data" message="No allocations in range." />
@@ -213,7 +213,7 @@
       <app-ui-card>
         <div class="section-head">
           <h2 class="section-title">Discounts / scholarships / waivers (RP-FI-07)</h2>
-          <app-ui-button type="button" (click)="exportAdjustmentsCsv()">CSV</app-ui-button>
+          <app-ui-button type="button" (click)="exportAdjustmentsCsv()" icon="fa-file-csv">CSV</app-ui-button>
         </div>
         @if (adjustments().length === 0) {
           <app-empty-state title="No adjustments" message="No credit adjustments in range." />
@@ -282,8 +282,7 @@
                       <app-ui-button
                         type="button"
                         [loading]="activatingId() === row.id"
-                        (click)="activateYear(row)"
-                      >
+                        (click)="activateYear(row)" icon="fa-toggle-on">
                         Activate
                       </app-ui-button>
                     }
@@ -306,7 +305,7 @@
               Activate now
             </label>
           </div>
-          <app-ui-button type="submit" [loading]="yearSaving()">Add financial year</app-ui-button>
+          <app-ui-button type="submit" [loading]="yearSaving()" icon="fa-plus">Add financial year</app-ui-button>
         </form>
       }
     </app-ui-card>

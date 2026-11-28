@@ -15,7 +15,7 @@
           inputId="stu-code"
           formControlName="studentCode"
         />
-        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()">
+        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()" icon="fa-wand-magic-sparkles">
           Generate
         </app-ui-button>
         <p class="hint">Leave blank to auto-generate on save (institute id + 6-digit sequence).</p>
@@ -42,7 +42,7 @@
         <app-ui-input label="Postal code" inputId="a-postal" formControlName="postalCode" />
       </div>
 
-      <app-ui-button type="submit" [loading]="submitting()" [block]="true">Save student</app-ui-button>
+      <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-floppy-disk">Save student</app-ui-button>
     </form>
   </app-ui-card>
 </div>

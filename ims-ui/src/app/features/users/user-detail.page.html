@@ -7,14 +7,14 @@
     <div class="page__actions">
       <a routerLink="/users">Back to list</a>
       @if (user(); as row) {
-        <app-ui-button type="button" (click)="edit()">Edit</app-ui-button>
+        <app-ui-button type="button" (click)="edit()" icon="fa-pen">Edit</app-ui-button>
         @if (row.status === 'ACTIVE' && !isSelf()) {
-          <app-ui-button type="button" [loading]="acting()" (click)="deactivate()">
+          <app-ui-button type="button" [loading]="acting()" (click)="deactivate()" icon="fa-ban">
             Deactivate
           </app-ui-button>
         }
         @if (row.status !== 'ACTIVE') {
-          <app-ui-button type="button" [loading]="acting()" (click)="activate()">
+          <app-ui-button type="button" [loading]="acting()" (click)="activate()" icon="fa-toggle-on">
             Activate
           </app-ui-button>
         }

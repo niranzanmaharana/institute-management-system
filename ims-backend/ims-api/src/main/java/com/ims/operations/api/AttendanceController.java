@@ -2,6 +2,7 @@ package com.ims.operations.api;
 
 import com.ims.operations.api.AttendanceDtos.AttendanceSessionResponse;
 import com.ims.operations.api.AttendanceDtos.BatchAttendanceSummary;
+import com.ims.operations.api.AttendanceDtos.MonthMatrixResponse;
 import com.ims.operations.api.AttendanceDtos.StudentAttendanceSummary;
 import com.ims.operations.application.AttendanceService;
 import com.ims.operations.application.AttendanceService.CreateSessionCommand;
@@ -10,6 +11,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -18,6 +21,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "Attendance", description = "Attendance sessions and summaries")
@@ -52,6 +57,10 @@ public class AttendanceController {
       @Size(max = 255) String note) {}
 
   public record UnlockRequest(@NotBlank @Size(min = 5, max = 512) String reason) {}
+
+  public record BatchMarkRequest(
+      @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sessionDate,
+      @NotEmpty List<@Valid MarkItem> records) {}
 
   @PostMapping("/attendance/sessions")
   @Operation(summary = "Create attendance session (DRAFT)")
@@ -126,5 +135,27 @@ public class AttendanceController {
   @PreAuthorize("hasAuthority('attendance:mark') or hasAuthority('attendance:unlock')")
   public BatchAttendanceSummary batchSummary(@PathVariable("batchId") Long batchId) {
     return attendanceService.batchSummary(batchId);
+  }
+
+  @GetMapping("/attendance/batches/{batchId}/month")
+  @Operation(summary = "Monthly attendance matrix for a batch")
+  @PreAuthorize("hasAuthority('attendance:mark') or hasAuthority('attendance:unlock')")
+  public MonthMatrixResponse monthMatrix(
+      @PathVariable("batchId") Long batchId,
+      @RequestParam @Min(2000) @Max(2100) int year,
+      @RequestParam @Min(1) @Max(12) int month) {
+    return attendanceService.monthMatrix(batchId, year, month);
+  }
+
+  @PutMapping("/attendance/batches/{batchId}/marks")
+  @Operation(summary = "Mark attendance for a date (auto-creates DRAFT session)")
+  @PreAuthorize("hasAuthority('attendance:mark')")
+  public AttendanceSessionResponse markByDate(
+      @PathVariable("batchId") Long batchId, @Valid @RequestBody BatchMarkRequest request) {
+    List<MarkRecordCommand> marks =
+        request.records().stream()
+            .map(r -> new MarkRecordCommand(r.studentId(), r.status(), r.note()))
+            .toList();
+    return attendanceService.markByDate(batchId, request.sessionDate(), marks);
   }
 }

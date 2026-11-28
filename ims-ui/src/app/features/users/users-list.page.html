@@ -5,7 +5,7 @@
       <p>Institute login accounts and role assignments</p>
     </div>
     <a routerLink="/users/new">
-      <app-ui-button type="button">Add user</app-ui-button>
+      <app-ui-button type="button" icon="fa-plus">Add user</app-ui-button>
     </a>
   </header>
 
@@ -39,10 +39,10 @@
                 </td>
                 <td class="table__actions">
                   <a [routerLink]="['/users', row.id]">
-                    <app-ui-button type="button">View</app-ui-button>
+                    <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
                   </a>
                   <a [routerLink]="['/users', row.id, 'edit']">
-                    <app-ui-button type="button">Edit</app-ui-button>
+                    <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
                   </a>
                 </td>
               </tr>
@@ -61,10 +61,10 @@
             <p class="ops-card__meta">{{ row.email }} · {{ row.roles.join(', ') }}</p>
             <div class="ops-card__actions">
               <a [routerLink]="['/users', row.id]">
-                <app-ui-button type="button">View</app-ui-button>
+                <app-ui-button type="button" icon="fa-eye">View</app-ui-button>
               </a>
               <a [routerLink]="['/users', row.id, 'edit']">
-                <app-ui-button type="button">Edit</app-ui-button>
+                <app-ui-button type="button" icon="fa-pen">Edit</app-ui-button>
               </a>
             </div>
           </article>

@@ -11,6 +11,10 @@ import com.ims.identity.security.ImsUserPrincipal;
 import com.ims.operations.api.AttendanceDtos.AttendanceRecordResponse;
 import com.ims.operations.api.AttendanceDtos.AttendanceSessionResponse;
 import com.ims.operations.api.AttendanceDtos.BatchAttendanceSummary;
+import com.ims.operations.api.AttendanceDtos.MonthCell;
+import com.ims.operations.api.AttendanceDtos.MonthDayColumn;
+import com.ims.operations.api.AttendanceDtos.MonthMatrixResponse;
+import com.ims.operations.api.AttendanceDtos.MonthStudentRow;
 import com.ims.operations.api.AttendanceDtos.StudentAttendanceSummary;
 import com.ims.operations.domain.AttendanceRecord;
 import com.ims.operations.domain.AttendanceSession;
@@ -23,6 +27,7 @@ import com.ims.platform.tenancy.infrastructure.TenantFilterEnabler;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -166,48 +172,10 @@ public class AttendanceService {
   @Transactional
   public AttendanceSessionResponse mark(Long sessionId, List<MarkRecordCommand> marks) {
     AttendanceSession session = requireSession(sessionId);
-    session.requireEditable();
-    assertCanEditSession(session);
     if (marks == null || marks.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one mark is required");
     }
-    Set<Long> eligible =
-        enrollmentService.listAttendanceEligible(session.getBatchId(), session.getSessionDate())
-            .stream()
-            .map(AttendanceEligibleEnrollment::studentId)
-            .collect(Collectors.toCollection(HashSet::new));
-    long instituteId = session.getInstituteId();
-    for (MarkRecordCommand mark : marks) {
-      if (!eligible.contains(mark.studentId())) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST,
-            "Student " + mark.studentId() + " is not eligible for this session");
-      }
-      AttendanceRecord row =
-          recordJpaRepository
-              .findByInstituteIdAndSessionIdAndStudentId(instituteId, sessionId, mark.studentId())
-              .orElse(null);
-      if (row == null) {
-        recordJpaRepository.save(
-            AttendanceRecord.create(
-                instituteId, sessionId, mark.studentId(), mark.status(), mark.note()));
-      } else {
-        row.update(mark.status(), mark.note());
-        recordJpaRepository.save(row);
-      }
-    }
-    session.touchMarkedBy(currentUserId());
-    sessionJpaRepository.save(session);
-    auditService.record(
-        instituteId,
-        "operations",
-        "AttendanceSession",
-        sessionId,
-        "ATTENDANCE_MARKED",
-        null,
-        Map.of("count", marks.size(), "status", session.getStatus()),
-        null);
-    return toSessionResponse(session);
+    return applyMarks(session, marks);
   }
 
   @Transactional
@@ -288,6 +256,258 @@ public class AttendanceService {
         Map.of("status", session.getStatus()),
         reason.trim());
     return toSessionResponse(session);
+  }
+
+  @Transactional(readOnly = true)
+  public MonthMatrixResponse monthMatrix(Long batchId, int year, int month) {
+    long instituteId = requireTenant();
+    academicCatalogService.getBatch(batchId);
+    assertCanViewBatch(batchId, null);
+    YearMonth ym;
+    try {
+      ym = YearMonth.of(year, month);
+    } catch (RuntimeException ex) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid year/month");
+    }
+    LocalDate from = ym.atDay(1);
+    LocalDate to = ym.atEndOfMonth();
+    LocalDate today = LocalDate.now();
+
+    List<AttendanceSession> sessions =
+        sessionJpaRepository
+            .findByInstituteIdAndBatchIdAndSessionDateBetweenOrderBySessionDateDescIdDesc(
+                instituteId, batchId, from, to)
+            .stream()
+            .filter(s -> s.getSubjectId() == null)
+            .toList();
+    Map<LocalDate, AttendanceSession> sessionByDate = new LinkedHashMap<>();
+    for (AttendanceSession session : sessions) {
+      sessionByDate.putIfAbsent(session.getSessionDate(), session);
+    }
+
+    List<MonthDayColumn> days = new ArrayList<>();
+    for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
+      AttendanceSession session = sessionByDate.get(date);
+      boolean future = date.isAfter(today);
+      boolean locked =
+          session != null && AttendanceSession.STATUS_LOCKED.equals(session.getStatus());
+      days.add(
+          new MonthDayColumn(
+              date,
+              session == null ? null : session.getId(),
+              session == null ? null : session.getStatus(),
+              !future && !locked));
+    }
+
+    Map<Long, InstantActivated> roster = new LinkedHashMap<>();
+    for (AttendanceEligibleEnrollment e :
+        enrollmentService.listAttendanceEligible(batchId, to)) {
+      roster.putIfAbsent(
+          e.studentId(),
+          new InstantActivated(
+              e.studentId(),
+              e.activatedAt()
+                  .atZone(java.time.ZoneOffset.UTC)
+                  .toLocalDate()));
+    }
+    if (!sessions.isEmpty()) {
+      List<Long> sessionIds = sessions.stream().map(AttendanceSession::getId).toList();
+      for (AttendanceRecord row :
+          recordJpaRepository.findByInstituteIdAndSessionIdIn(instituteId, sessionIds)) {
+        roster.putIfAbsent(row.getStudentId(), new InstantActivated(row.getStudentId(), from));
+      }
+    }
+
+    List<MonthStudentRow> students = new ArrayList<>();
+    Map<Long, LocalDate> activatedOn = new HashMap<>();
+    for (InstantActivated entry : roster.values()) {
+      activatedOn.put(entry.studentId(), entry.activatedOn());
+      students.add(toMonthStudentRow(entry.studentId()));
+    }
+    students.sort(
+        (a, b) -> {
+          int byName =
+              String.valueOf(a.studentName()).compareToIgnoreCase(String.valueOf(b.studentName()));
+          return byName != 0 ? byName : Long.compare(a.studentId(), b.studentId());
+        });
+
+    Map<Long, Map<LocalDate, AttendanceRecord>> recordsBySessionStudent = new HashMap<>();
+    if (!sessions.isEmpty()) {
+      List<Long> sessionIds = sessions.stream().map(AttendanceSession::getId).toList();
+      Map<Long, LocalDate> dateBySessionId =
+          sessions.stream()
+              .collect(Collectors.toMap(AttendanceSession::getId, AttendanceSession::getSessionDate));
+      for (AttendanceRecord row :
+          recordJpaRepository.findByInstituteIdAndSessionIdIn(instituteId, sessionIds)) {
+        LocalDate date = dateBySessionId.get(row.getSessionId());
+        if (date == null) {
+          continue;
+        }
+        recordsBySessionStudent
+            .computeIfAbsent(row.getStudentId(), ignored -> new HashMap<>())
+            .put(date, row);
+      }
+    }
+
+    List<MonthCell> cells = new ArrayList<>();
+    for (MonthStudentRow student : students) {
+      LocalDate activated = activatedOn.getOrDefault(student.studentId(), from);
+      Map<LocalDate, AttendanceRecord> byDate =
+          recordsBySessionStudent.getOrDefault(student.studentId(), Map.of());
+      for (MonthDayColumn day : days) {
+        boolean eligible = !activated.isAfter(day.date());
+        AttendanceRecord row = byDate.get(day.date());
+        cells.add(
+            new MonthCell(
+                student.studentId(),
+                day.date(),
+                row == null ? null : row.getStatus(),
+                eligible));
+      }
+    }
+
+    return new MonthMatrixResponse(batchId, year, month, days, students, cells);
+  }
+
+  @Transactional
+  public AttendanceSessionResponse markByDate(
+      Long batchId, LocalDate sessionDate, List<MarkRecordCommand> marks) {
+    long instituteId = requireTenant();
+    academicCatalogService.getBatch(batchId);
+    assertCanMarkBatch(batchId, null);
+    if (sessionDate == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sessionDate is required");
+    }
+    if (sessionDate.isAfter(LocalDate.now())) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot mark future dates");
+    }
+    if (marks == null || marks.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one mark is required");
+    }
+    AttendanceSession session = findOrCreateNullSubjectSession(instituteId, batchId, sessionDate);
+    return applyMarks(session, marks);
+  }
+
+  private record InstantActivated(Long studentId, LocalDate activatedOn) {}
+
+  private MonthStudentRow toMonthStudentRow(Long studentId) {
+    String code = "?";
+    String name = "Student #" + studentId;
+    try {
+      StudentResponse student = studentService.get(studentId);
+      code = student.studentCode();
+      name = (student.firstName() + " " + student.lastName()).trim();
+    } catch (RuntimeException ignored) {
+      // keep placeholders
+    }
+    return new MonthStudentRow(studentId, code, name);
+  }
+
+  private AttendanceSession findOrCreateNullSubjectSession(
+      long instituteId, Long batchId, LocalDate sessionDate) {
+    return sessionJpaRepository
+        .findByInstituteIdAndBatchIdAndSessionDateAndSubjectIdIsNull(
+            instituteId, batchId, sessionDate)
+        .orElseGet(() -> createNullSubjectSession(instituteId, batchId, sessionDate));
+  }
+
+  private AttendanceSession createNullSubjectSession(
+      long instituteId, Long batchId, LocalDate sessionDate) {
+    Long userId = currentUserId();
+    try {
+      AttendanceSession saved =
+          sessionJpaRepository.saveAndFlush(
+              AttendanceSession.create(instituteId, batchId, sessionDate, null, userId));
+      auditService.record(
+          instituteId,
+          "operations",
+          "AttendanceSession",
+          saved.getId(),
+          "ATTENDANCE_SESSION_CREATED",
+          null,
+          Map.of(
+              "batchId",
+              saved.getBatchId(),
+              "sessionDate",
+              saved.getSessionDate().toString(),
+              "subjectId",
+              "",
+              "auto",
+              true),
+          null);
+      return saved;
+    } catch (DataIntegrityViolationException ex) {
+      return sessionJpaRepository
+          .findByInstituteIdAndBatchIdAndSessionDateAndSubjectIdIsNull(
+              instituteId, batchId, sessionDate)
+          .orElseThrow(
+              () ->
+                  new ResponseStatusException(
+                      HttpStatus.CONFLICT, "Attendance session already exists"));
+    }
+  }
+
+  private AttendanceSessionResponse applyMarks(
+      AttendanceSession session, List<MarkRecordCommand> marks) {
+    session.requireEditable();
+    assertCanEditSession(session);
+    Set<Long> eligible =
+        enrollmentService.listAttendanceEligible(session.getBatchId(), session.getSessionDate())
+            .stream()
+            .map(AttendanceEligibleEnrollment::studentId)
+            .collect(Collectors.toCollection(HashSet::new));
+    long instituteId = session.getInstituteId();
+    Long sessionId = session.getId();
+    int changed = 0;
+    for (MarkRecordCommand mark : marks) {
+      if (!eligible.contains(mark.studentId())) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Student " + mark.studentId() + " is not eligible for this session");
+      }
+      boolean clear = isClearStatus(mark.status());
+      AttendanceRecord row =
+          recordJpaRepository
+              .findByInstituteIdAndSessionIdAndStudentId(instituteId, sessionId, mark.studentId())
+              .orElse(null);
+      if (clear) {
+        if (row != null) {
+          recordJpaRepository.delete(row);
+          changed++;
+        }
+        continue;
+      }
+      if (row == null) {
+        recordJpaRepository.save(
+            AttendanceRecord.create(
+                instituteId, sessionId, mark.studentId(), mark.status(), mark.note()));
+      } else {
+        row.update(mark.status(), mark.note());
+        recordJpaRepository.save(row);
+      }
+      changed++;
+    }
+    if (changed > 0) {
+      session.touchMarkedBy(currentUserId());
+      sessionJpaRepository.save(session);
+      auditService.record(
+          instituteId,
+          "operations",
+          "AttendanceSession",
+          sessionId,
+          "ATTENDANCE_MARKED",
+          null,
+          Map.of("count", changed, "status", session.getStatus()),
+          null);
+    }
+    return toSessionResponse(session);
+  }
+
+  private static boolean isClearStatus(String status) {
+    if (status == null || status.isBlank()) {
+      return true;
+    }
+    return "CLEAR".equalsIgnoreCase(status.trim());
   }
 
   @Transactional(readOnly = true)

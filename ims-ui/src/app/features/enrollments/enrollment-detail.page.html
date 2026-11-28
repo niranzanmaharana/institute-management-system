@@ -40,18 +40,18 @@
 
       <div class="actions">
         @if (row.status === 'APPLIED') {
-          <app-ui-button type="button" (click)="openPanel('activate')">Activate</app-ui-button>
-          <app-ui-button type="button" (click)="openPanel('cancel')">Cancel</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('activate')" icon="fa-toggle-on">Activate</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('cancel')" icon="fa-xmark">Cancel</app-ui-button>
         }
         @if (row.status === 'ACTIVE') {
-          <app-ui-button type="button" (click)="openPanel('transfer')">Transfer</app-ui-button>
-          <app-ui-button type="button" (click)="openPanel('suspend')">Suspend</app-ui-button>
-          <app-ui-button type="button" (click)="openPanel('complete')">Complete</app-ui-button>
-          <app-ui-button type="button" (click)="openPanel('withdraw')">Withdraw</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('transfer')" icon="fa-right-left">Transfer</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('suspend')" icon="fa-pause">Suspend</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('complete')" icon="fa-flag-checkered">Complete</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('withdraw')" icon="fa-user-minus">Withdraw</app-ui-button>
         }
         @if (row.status === 'SUSPENDED') {
-          <app-ui-button type="button" (click)="openPanel('resume')">Resume</app-ui-button>
-          <app-ui-button type="button" (click)="openPanel('withdraw')">Withdraw</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('resume')" icon="fa-play">Resume</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('withdraw')" icon="fa-user-minus">Withdraw</app-ui-button>
         }
       </div>
     </app-ui-card>
@@ -81,8 +81,8 @@
           }
         }
         <div class="panel-actions">
-          <app-ui-button type="button" [loading]="acting()" (click)="runActivate()">Confirm activate</app-ui-button>
-          <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+          <app-ui-button type="button" [loading]="acting()" (click)="runActivate()" icon="fa-check">Confirm activate</app-ui-button>
+          <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
         </div>
       </app-ui-card>
     }
@@ -99,10 +99,10 @@
         </h2>
         <app-ui-input label="Reason" inputId="lifecycle-reason" [(ngModel)]="reason" />
         <div class="panel-actions">
-          <app-ui-button type="button" [loading]="acting()" (click)="confirmReasonPanel()">
+          <app-ui-button type="button" [loading]="acting()" (click)="confirmReasonPanel()" icon="fa-check">
             Confirm
           </app-ui-button>
-          <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+          <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
         </div>
       </app-ui-card>
     }
@@ -125,8 +125,8 @@
           }
         }
         <div class="panel-actions">
-          <app-ui-button type="button" [loading]="acting()" (click)="runResume()">Confirm resume</app-ui-button>
-          <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+          <app-ui-button type="button" [loading]="acting()" (click)="runResume()" icon="fa-check">Confirm resume</app-ui-button>
+          <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
         </div>
       </app-ui-card>
     }
@@ -161,8 +161,8 @@
             }
           }
           <div class="panel-actions">
-            <app-ui-button type="button" [loading]="acting()" (click)="runTransfer()">Confirm transfer</app-ui-button>
-            <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+            <app-ui-button type="button" [loading]="acting()" (click)="runTransfer()" icon="fa-check">Confirm transfer</app-ui-button>
+            <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
           </div>
         }
       </app-ui-card>

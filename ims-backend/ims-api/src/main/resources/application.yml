@@ -1,4 +1,6 @@
 spring:
+  profiles:
+    active: local
   application:
     name: ims-api
   datasource:
@@ -16,14 +18,14 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
-  mail:
-    host: smtp.example.com
-    port: 587
-    username: your-smtp-user
-    password: your-smtp-password
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
+  # mail:
+  #   host: smtp.example.com
+  #   port: 587
+  #   username: your-smtp-user
+  #   password: your-smtp-password
+  #   properties:
+  #     mail.smtp.auth: true
+  #     mail.smtp.starttls.enable: true
 
 server:
   port: 8080

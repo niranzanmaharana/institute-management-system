@@ -7,9 +7,9 @@
     <div class="page__actions">
       <a routerLink="/faculty">Back to list</a>
       @if (faculty(); as row) {
-        <app-ui-button type="button" (click)="edit()">Edit</app-ui-button>
+        <app-ui-button type="button" (click)="edit()" icon="fa-pen">Edit</app-ui-button>
         @if (row.status === 'ACTIVE') {
-          <app-ui-button type="button" [loading]="deactivating()" (click)="deactivate()">
+          <app-ui-button type="button" [loading]="deactivating()" (click)="deactivate()" icon="fa-ban">
             Deactivate
           </app-ui-button>
         }

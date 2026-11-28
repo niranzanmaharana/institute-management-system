@@ -161,6 +161,38 @@ public class AuthService {
     return toView(user);
   }
 
+  @Transactional
+  public void changePassword(Long userId, String currentPassword, String newPassword) {
+    if (currentPassword == null || currentPassword.isBlank()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is required");
+    }
+    if (newPassword == null || newPassword.isBlank()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password is required");
+    }
+    String trimmedNew = newPassword.trim();
+    if (trimmedNew.length() < 8 || trimmedNew.length() > 72) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "New password must be 8–72 characters");
+    }
+    UserAccount user =
+        userAccountRepository
+            .findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    if (user.getDeletedAt() != null || !user.isActive()) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is not active");
+    }
+    if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+    }
+    if (passwordEncoder.matches(trimmedNew, user.getPasswordHash())) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "New password must be different from the current password");
+    }
+    user.changePassword(passwordEncoder.encode(trimmedNew));
+    userAccountRepository.save(user);
+    log.info("Password changed userId={}", userId);
+  }
+
   private AuthTokens issueTokens(UserAccount user) {
     Set<String> roles = user.getRoles().stream().map(Role::getCode).collect(Collectors.toSet());
     Set<String> permissions =

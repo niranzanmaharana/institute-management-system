@@ -39,14 +39,14 @@
 
       <div class="actions">
         @if (row.status === 'SUBMITTED' && auth.hasPermission('admission:approve')) {
-          <app-ui-button type="button" (click)="openPanel('approve')">Approve</app-ui-button>
-          <app-ui-button type="button" (click)="openPanel('reject')">Reject</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('approve')" icon="fa-check">Approve</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('reject')" icon="fa-xmark">Reject</app-ui-button>
         }
         @if (row.status === 'SUBMITTED' && auth.hasPermission('admission:write')) {
-          <app-ui-button type="button" (click)="openPanel('cancel')">Cancel</app-ui-button>
+          <app-ui-button type="button" (click)="openPanel('cancel')" icon="fa-xmark">Cancel</app-ui-button>
         }
         @if (row.status === 'APPROVED' && (auth.hasPermission('course:write') || auth.hasPermission('enrollment:write'))) {
-          <app-ui-button type="button" (click)="goEnroll()">Enroll student</app-ui-button>
+          <app-ui-button type="button" (click)="goEnroll()" icon="fa-user-plus">Enroll student</app-ui-button>
         }
       </div>
     </app-ui-card>
@@ -65,8 +65,7 @@
               <app-ui-button
                 type="button"
                 [loading]="generatingStudent()"
-                (click)="generateStudentCode()"
-              >
+                (click)="generateStudentCode()" icon="fa-wand-magic-sparkles">
                 Generate
               </app-ui-button>
             </div>
@@ -77,8 +76,8 @@
             <app-ui-input label="Reason (optional)" inputId="ap-reason" formControlName="reason" />
           </div>
           <div class="panel-actions">
-            <app-ui-button type="submit" [loading]="acting()">Confirm approve</app-ui-button>
-            <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+            <app-ui-button type="submit" [loading]="acting()" icon="fa-check">Confirm approve</app-ui-button>
+            <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
           </div>
         </form>
       </app-ui-card>
@@ -91,8 +90,8 @@
         <form class="form" [formGroup]="reasonForm" (ngSubmit)="panel() === 'reject' ? reject() : cancel()">
           <app-ui-input label="Reason" inputId="dec-reason" formControlName="reason" />
           <div class="panel-actions">
-            <app-ui-button type="submit" [loading]="acting()">Confirm</app-ui-button>
-            <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+            <app-ui-button type="submit" [loading]="acting()" icon="fa-check">Confirm</app-ui-button>
+            <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
           </div>
         </form>
       </app-ui-card>

@@ -44,8 +44,8 @@
       </dl>
       @if (row.status === 'OPEN' && auth.hasPermission('admission:write')) {
         <div class="actions">
-          <app-ui-button type="button" (click)="openConvert()">Convert to application</app-ui-button>
-          <app-ui-button type="button" (click)="openClose()">Close</app-ui-button>
+          <app-ui-button type="button" (click)="openConvert()" icon="fa-right-left">Convert to application</app-ui-button>
+          <app-ui-button type="button" (click)="openClose()" icon="fa-xmark">Close</app-ui-button>
         </div>
       }
     </app-ui-card>
@@ -64,8 +64,8 @@
             </select>
           </label>
           <div class="actions">
-            <app-ui-button type="submit" [loading]="acting()">Confirm convert</app-ui-button>
-            <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+            <app-ui-button type="submit" [loading]="acting()" icon="fa-check">Confirm convert</app-ui-button>
+            <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
           </div>
         </form>
       </app-ui-card>
@@ -77,8 +77,8 @@
         <form class="form" [formGroup]="closeForm" (ngSubmit)="closeEnquiry()">
           <app-ui-input label="Notes (optional)" inputId="cl-notes" formControlName="notes" />
           <div class="actions">
-            <app-ui-button type="submit" [loading]="acting()">Confirm close</app-ui-button>
-            <app-ui-button type="button" (click)="closePanel()">Close</app-ui-button>
+            <app-ui-button type="submit" [loading]="acting()" icon="fa-check">Confirm close</app-ui-button>
+            <app-ui-button type="button" (click)="closePanel()" icon="fa-xmark">Close</app-ui-button>
           </div>
         </form>
       </app-ui-card>

@@ -405,13 +405,46 @@
         <button type="button" class="icon-btn" aria-label="Notifications" disabled>
           <i class="fa-solid fa-bell" aria-hidden="true"></i>
         </button>
-        <div class="header__user">
-          <span class="avatar" aria-hidden="true">{{ (auth.user()?.username || 'A').charAt(0).toUpperCase() }}</span>
-          <span class="header__user-name">{{ auth.user()?.username || 'User' }}</span>
+        <div class="header__user-menu">
+          <button
+            type="button"
+            class="user-menu__trigger"
+            (click)="toggleUserMenu($event)"
+            [attr.aria-expanded]="userMenuOpen()"
+            aria-haspopup="menu"
+            aria-controls="user-menu-panel"
+            [attr.aria-label]="'Account menu for ' + displayName()"
+          >
+            <span class="avatar" aria-hidden="true">{{ avatarInitial() }}</span>
+          </button>
+          @if (userMenuOpen()) {
+            <div
+              id="user-menu-panel"
+              class="user-menu"
+              role="menu"
+              (click)="$event.stopPropagation()"
+            >
+              <div class="user-menu__name" role="presentation">{{ displayName() }}</div>
+              <a class="user-menu__item" role="menuitem" href="#" (click)="onDummyLink($event, 'profile')">
+                <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
+                Update profile
+              </a>
+              <a
+                class="user-menu__item"
+                role="menuitem"
+                routerLink="/account/change-password"
+                (click)="closeUserMenu()"
+              >
+                <i class="fa-solid fa-key" aria-hidden="true"></i>
+                Change password
+              </a>
+              <button type="button" class="user-menu__item user-menu__item--danger" role="menuitem" (click)="logout()">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                Sign out
+              </button>
+            </div>
+          }
         </div>
-        <button type="button" class="icon-btn" (click)="logout()" aria-label="Sign out" title="Sign out">
-          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-        </button>
       </div>
     </header>
     <main class="content">

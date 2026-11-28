@@ -10,7 +10,7 @@
         </p>
       }
     </div>
-    <app-ui-button type="button" (click)="reload()">Refresh</app-ui-button>
+    <app-ui-button type="button" (click)="reload()" icon="fa-arrows-rotate">Refresh</app-ui-button>
   </header>
 
   @if (loading()) {
@@ -24,18 +24,18 @@
       <h2 class="section-title">Lifecycle</h2>
       <div class="actions">
         @if (canMark && status === 'SCHEDULED' && ex.components.length > 0) {
-          <app-ui-button type="button" [loading]="busy()" (click)="openMarks()">Open marks entry</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="openMarks()" icon="fa-folder-open">Open marks entry</app-ui-button>
         }
         @if (canPublish && status === 'DRAFT_MARKS') {
-          <app-ui-button type="button" [loading]="busy()" (click)="publish()">Publish results</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="publish()" icon="fa-bullhorn">Publish results</app-ui-button>
         }
         @if (canPublish && status === 'PUBLISHED') {
-          <app-ui-button type="button" [loading]="busy()" (click)="lock()">Lock exam</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="lock()" icon="fa-lock">Lock exam</app-ui-button>
         }
         @if (canPublish && status === 'LOCKED') {
           <div class="unlock">
             <app-ui-input label="Unlock reason" inputId="unlock-reason" [formControl]="unlockReason" />
-            <app-ui-button type="button" [loading]="busy()" (click)="unlock()">Unlock</app-ui-button>
+            <app-ui-button type="button" [loading]="busy()" (click)="unlock()" icon="fa-lock-open">Unlock</app-ui-button>
           </div>
         }
       </div>
@@ -61,7 +61,7 @@
           <app-ui-input label="Name" inputId="comp-name" formControlName="name" />
           <app-ui-input label="Max marks" inputId="comp-max" type="number" formControlName="maxMarks" />
           <app-ui-input label="Pass marks" inputId="comp-pass" type="number" formControlName="passMarks" />
-          <app-ui-button type="submit" [loading]="busy()">Add component</app-ui-button>
+          <app-ui-button type="submit" [loading]="busy()" icon="fa-plus">Add component</app-ui-button>
         </form>
       </app-ui-card>
     } @else if (ex.components.length > 0) {
@@ -86,15 +86,14 @@
           Re-upload is safe — each student is upserted. Large files run as a background job.
         </p>
         <div class="import-actions">
-          <app-ui-button type="button" [loading]="importBusy()" (click)="downloadMarksTemplate()">
+          <app-ui-button type="button" [loading]="importBusy()" (click)="downloadMarksTemplate()" icon="fa-download">
             Download template
           </app-ui-button>
           <app-ui-button
             type="button"
             [loading]="importBusy()"
             [disabled]="!selectedMarksFile()"
-            (click)="uploadMarksCsv()"
-          >
+            (click)="uploadMarksCsv()" icon="fa-download">
             Upload CSV
           </app-ui-button>
         </div>
@@ -117,7 +116,7 @@
             }
           </p>
           @if (job.errorReportCsv) {
-            <app-ui-button type="button" (click)="downloadImportErrors()">Download error report</app-ui-button>
+            <app-ui-button type="button" (click)="downloadImportErrors()" icon="fa-download">Download error report</app-ui-button>
           }
         }
       </app-ui-card>
@@ -127,7 +126,7 @@
       <div class="results-head">
         <h2 class="section-title">Results</h2>
         @if (marksEditable) {
-          <app-ui-button type="button" [loading]="busy()" (click)="saveMarks()">Save marks</app-ui-button>
+          <app-ui-button type="button" [loading]="busy()" (click)="saveMarks()" icon="fa-floppy-disk">Save marks</app-ui-button>
         }
       </div>
 

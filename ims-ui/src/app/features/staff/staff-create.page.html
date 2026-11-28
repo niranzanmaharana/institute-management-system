@@ -15,7 +15,7 @@
           inputId="stf-code"
           formControlName="staffCode"
         />
-        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()">
+        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()" icon="fa-wand-magic-sparkles">
           Generate
         </app-ui-button>
         <p class="hint">Leave blank to auto-generate on save (S + institute id + 5-digit sequence).</p>
@@ -28,7 +28,7 @@
         <app-ui-input label="Designation" inputId="stf-desig" formControlName="designation" />
       </div>
 
-      <app-ui-button type="submit" [loading]="submitting()" [block]="true">Save staff</app-ui-button>
+      <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-floppy-disk">Save staff</app-ui-button>
     </form>
   </app-ui-card>
 </div>

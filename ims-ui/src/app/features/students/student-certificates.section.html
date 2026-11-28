@@ -42,7 +42,7 @@
             }
           </select>
         </label>
-        <app-ui-button type="button" [loading]="generating()" (click)="generate()">
+        <app-ui-button type="button" [loading]="generating()" (click)="generate()" icon="fa-file-pdf">
           Generate PDF
         </app-ui-button>
       </div>
@@ -77,7 +77,7 @@
                 <td>{{ row.issuedAt | date: 'medium' }}</td>
                 <td><app-status-badge [label]="row.status" tone="success" /></td>
                 <td>
-                  <app-ui-button type="button" (click)="download(row)">Download</app-ui-button>
+                  <app-ui-button type="button" (click)="download(row)" icon="fa-download">Download</app-ui-button>
                 </td>
               </tr>
             }
@@ -92,7 +92,7 @@
               <app-status-badge [label]="row.status" tone="success" />
             </div>
             <p class="ops-card__meta">{{ row.fileName }} · {{ row.issuedAt | date: 'medium' }}</p>
-            <app-ui-button type="button" (click)="download(row)">Download</app-ui-button>
+            <app-ui-button type="button" (click)="download(row)" icon="fa-download">Download</app-ui-button>
           </article>
         }
       </div>

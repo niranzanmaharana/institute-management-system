@@ -25,7 +25,7 @@
         [(file)]="selectedFile"
         (rejected)="onRejected($event)"
       />
-      <app-ui-button type="submit" [loading]="uploading()" [disabled]="!selectedFile()">
+      <app-ui-button type="submit" [loading]="uploading()" [disabled]="!selectedFile()" icon="fa-upload">
         Upload
       </app-ui-button>
     </form>
@@ -62,9 +62,9 @@
                 />
               </td>
               <td class="table__actions">
-                <app-ui-button type="button" (click)="download(row)">Download</app-ui-button>
+                <app-ui-button type="button" (click)="download(row)" icon="fa-download">Download</app-ui-button>
                 @if (canWrite) {
-                  <app-ui-button type="button" (click)="remove(row)">Delete</app-ui-button>
+                  <app-ui-button type="button" (click)="remove(row)" icon="fa-trash">Delete</app-ui-button>
                 }
               </td>
             </tr>

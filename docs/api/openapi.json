@@ -32,7 +32,7 @@
     },
     {
       "name": "Operational reports",
-      "description": "★ report screens / CSV sources (FR-RP-01)"
+      "description": "â report screens / CSV sources (FR-RP-01)"
     },
     {
       "name": "Exams",
@@ -1045,6 +1045,53 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MarkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceSessionResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer-jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/batches/{batchId}/marks": {
+      "put": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Mark attendance for a date (auto-creates DRAFT session)",
+        "operationId": "markByDate",
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchMarkRequest"
               }
             }
           },
@@ -6656,6 +6703,35 @@
         ]
       }
     },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change password for the signed-in user",
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "bearer-jwt": []
+          }
+        ]
+      }
+    },
     "/api/v1/attendance/students/{studentId}/summary": {
       "get": {
         "tags": [
@@ -6764,6 +6840,65 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/BatchAttendanceSummary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer-jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/batches/{batchId}/month": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Monthly attendance matrix for a batch",
+        "operationId": "monthMatrix",
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 2100,
+              "minimum": 2000
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 12,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthMatrixResponse"
                 }
               }
             }
@@ -8001,6 +8136,25 @@
             }
           }
         }
+      },
+      "BatchMarkRequest": {
+        "type": "object",
+        "properties": {
+          "sessionDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkItem"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "sessionDate"
+        ]
       },
       "CreateUserRequest": {
         "type": "object",
@@ -9596,6 +9750,24 @@
           }
         }
       },
+      "ChangePasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 72
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -10751,6 +10923,94 @@
             "items": {
               "$ref": "#/components/schemas/StudentAttendanceSummary"
             }
+          }
+        }
+      },
+      "MonthCell": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "eligible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MonthDayColumn": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "sessionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sessionStatus": {
+            "type": "string"
+          },
+          "editable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MonthMatrixResponse": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthDayColumn"
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthStudentRow"
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCell"
+            }
+          }
+        }
+      },
+      "MonthStudentRow": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "studentCode": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string"
           }
         }
       },

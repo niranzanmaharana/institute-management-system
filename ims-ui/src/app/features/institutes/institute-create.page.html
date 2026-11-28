@@ -12,7 +12,7 @@
       <h2>Institute</h2>
       <div class="code-field">
         <app-ui-input label="Code (optional)" inputId="inst-code" formControlName="code" />
-        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()">
+        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()" icon="fa-wand-magic-sparkles">
           Generate
         </app-ui-button>
         <p class="hint">Leave blank to auto-generate on save (e.g. I00001).</p>
@@ -77,7 +77,7 @@
         />
       </div>
 
-      <app-ui-button type="submit" [loading]="submitting()" [block]="true">
+      <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-plus">
         Create institute
       </app-ui-button>
     </form>

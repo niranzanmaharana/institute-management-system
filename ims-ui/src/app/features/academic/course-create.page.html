@@ -11,7 +11,7 @@
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <div class="code-field">
         <app-ui-input label="Code (optional)" inputId="course-code" formControlName="code" />
-        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()">
+        <app-ui-button type="button" [loading]="generating()" (click)="generateCode()" icon="fa-wand-magic-sparkles">
           Generate
         </app-ui-button>
         <p class="hint">Leave blank to auto-generate on save (e.g. C1-00001).</p>
@@ -20,7 +20,7 @@
         <app-ui-input label="Name" inputId="course-name" formControlName="name" />
         <app-ui-input label="Description" inputId="course-desc" formControlName="description" />
       </div>
-      <app-ui-button type="submit" [loading]="submitting()" [block]="true">Save course</app-ui-button>
+      <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-floppy-disk">Save course</app-ui-button>
     </form>
   </app-ui-card>
 </div>
