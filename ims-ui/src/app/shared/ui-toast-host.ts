@@ -31,10 +31,10 @@ import { ToastService } from './toast.service';
       justify-content: space-between;
       gap: 0.75rem;
       padding: 0.85rem 1rem;
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--ims-card-bg) 92%, #fff);
       border: 1px solid var(--ims-border);
-      box-shadow: var(--ims-shadow);
+      box-shadow: 0 8px 24px rgba(21, 35, 58, 0.12);
       color: var(--ims-text);
     }
     .toast[data-tone='success'] {

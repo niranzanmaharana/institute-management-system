@@ -17,7 +17,7 @@ import { Component, Input } from '@angular/core';
   `,
   styles: `
     .card {
-      background: var(--ims-card-bg);
+      background: color-mix(in srgb, var(--ims-card-bg) 94%, #fff);
       border-radius: var(--ims-radius);
       box-shadow: var(--ims-shadow);
       border: 1px solid var(--ims-border);
@@ -30,8 +30,10 @@ import { Component, Input } from '@angular/core';
     }
     .card__header h2 {
       margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1.1rem;
+      font-weight: 650;
+      font-family: var(--ims-font-display);
+      color: var(--ims-text);
     }
     .card__body {
       padding: 1.25rem;

@@ -38,6 +38,7 @@ public class AuthService {
   private final LoginAuditRepository loginAuditRepository;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
+  private final UserAvatarService userAvatarService;
   private final long refreshTokenDays;
   private final int maxFailedLogins;
   private final long lockMinutes;
@@ -49,6 +50,7 @@ public class AuthService {
       LoginAuditRepository loginAuditRepository,
       PasswordEncoder passwordEncoder,
       JwtService jwtService,
+      UserAvatarService userAvatarService,
       @Value("${ims.security.refresh-token-days:14}") long refreshTokenDays,
       @Value("${ims.security.max-failed-logins:5}") int maxFailedLogins,
       @Value("${ims.security.lock-minutes:15}") long lockMinutes) {
@@ -58,6 +60,7 @@ public class AuthService {
     this.loginAuditRepository = loginAuditRepository;
     this.passwordEncoder = passwordEncoder;
     this.jwtService = jwtService;
+    this.userAvatarService = userAvatarService;
     this.refreshTokenDays = refreshTokenDays;
     this.maxFailedLogins = Math.max(1, maxFailedLogins);
     this.lockMinutes = Math.max(1, lockMinutes);
@@ -74,6 +77,8 @@ public class AuthService {
       Long instituteId,
       String instituteName,
       String instituteCode,
+      String avatarUrl,
+      String avatarDownloadUrl,
       Set<String> roles,
       Set<String> permissions) {}
 
@@ -89,7 +94,9 @@ public class AuthService {
       String city,
       String state,
       String postalCode,
-      String country) {}
+      String country,
+      String avatarUrl,
+      String avatarDownloadUrl) {}
 
   public record UpdateProfileCommand(
       String firstName,
@@ -295,7 +302,19 @@ public class AuthService {
     return user;
   }
 
-  private static ProfileView toProfile(UserAccount user) {
+  @Transactional
+  public ProfileView uploadAvatarComplete(Long userId, String storageKey) {
+    UserAccount user = userAvatarService.completeUpload(userId, storageKey);
+    log.info("Avatar updated userId={}", userId);
+    return toProfile(user);
+  }
+
+  public com.ims.platform.institute.api.InstituteLogoUploadResponse initAvatarUpload(
+      Long userId, String fileName, String contentType, long fileSize) {
+    return userAvatarService.initUpload(userId, fileName, contentType, fileSize);
+  }
+
+  private ProfileView toProfile(UserAccount user) {
     return new ProfileView(
         user.getId(),
         user.getUsername(),
@@ -308,7 +327,9 @@ public class AuthService {
         user.getCity(),
         user.getState(),
         user.getPostalCode(),
-        user.getCountry());
+        user.getCountry(),
+        user.getAvatarUrl(),
+        userAvatarService.resolveDisplayUrl(user.getAvatarUrl()));
   }
 
   private static String blankToNull(String value) {
@@ -367,6 +388,8 @@ public class AuthService {
         user.getInstituteId(),
         instituteName,
         instituteCode,
+        user.getAvatarUrl(),
+        userAvatarService.resolveDisplayUrl(user.getAvatarUrl()),
         roles,
         permissions);
   }

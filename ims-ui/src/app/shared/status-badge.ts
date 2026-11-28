@@ -20,14 +20,14 @@ export type BadgeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
     }
     .badge[data-tone='warning'] {
       background: var(--ims-warning-soft);
-      color: #c79100;
+      color: var(--ims-warning);
     }
     .badge[data-tone='danger'] {
       background: var(--ims-danger-soft);
       color: var(--ims-danger);
     }
     .badge[data-tone='info'] {
-      background: #e3f2fd;
+      background: color-mix(in srgb, var(--ims-info) 14%, #fff);
       color: var(--ims-info);
     }
     .badge[data-tone='neutral'] {

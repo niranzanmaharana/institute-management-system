@@ -415,7 +415,13 @@
             aria-controls="user-menu-panel"
             [attr.aria-label]="'Account menu for ' + displayName()"
           >
-            <span class="avatar" aria-hidden="true">{{ avatarInitial() }}</span>
+            <span class="avatar" aria-hidden="true">
+              @if (auth.user()?.avatarDownloadUrl; as src) {
+                <img class="avatar__img" [src]="src" alt="" width="40" height="40" />
+              } @else {
+                <span class="avatar__initials">{{ avatarInitial() }}</span>
+              }
+            </span>
           </button>
           @if (userMenuOpen()) {
             <div
@@ -424,29 +430,47 @@
               role="menu"
               (click)="$event.stopPropagation()"
             >
-              <div class="user-menu__name" role="presentation">{{ displayName() }}</div>
-              <a
-                class="user-menu__item"
-                role="menuitem"
-                routerLink="/account/profile"
-                (click)="closeUserMenu()"
-              >
-                <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
-                Update profile
-              </a>
-              <a
-                class="user-menu__item"
-                role="menuitem"
-                routerLink="/account/change-password"
-                (click)="closeUserMenu()"
-              >
-                <i class="fa-solid fa-key" aria-hidden="true"></i>
-                Change password
-              </a>
-              <button type="button" class="user-menu__item user-menu__item--danger" role="menuitem" (click)="logout()">
-                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                Sign out
-              </button>
+              <div class="user-menu__hero" role="presentation">
+                <span class="user-menu__hero-avatar" aria-hidden="true">
+                  @if (auth.user()?.avatarDownloadUrl; as src) {
+                    <img [src]="src" alt="" width="48" height="48" />
+                  } @else {
+                    <span>{{ avatarInitial() }}</span>
+                  }
+                </span>
+                <div class="user-menu__hero-text">
+                  <p class="user-menu__hero-name">{{ displayName() }}</p>
+                  @if (userEmail(); as email) {
+                    <p class="user-menu__hero-email">{{ email }}</p>
+                  }
+                </div>
+              </div>
+              <div class="user-menu__links">
+                <a
+                  class="user-menu__item"
+                  role="menuitem"
+                  routerLink="/account/profile"
+                  (click)="closeUserMenu()"
+                >
+                  <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                  Update profile
+                </a>
+                <a
+                  class="user-menu__item"
+                  role="menuitem"
+                  routerLink="/account/change-password"
+                  (click)="closeUserMenu()"
+                >
+                  <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                  Change password
+                </a>
+              </div>
+              <div class="user-menu__footer">
+                <button type="button" class="user-menu__logout" role="menuitem" (click)="logout()">
+                  <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                  Logout
+                </button>
+              </div>
             </div>
           }
         </div>

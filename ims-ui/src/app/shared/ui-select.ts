@@ -58,10 +58,11 @@ export interface UiSelectOption {
       min-width: 0;
       min-height: 44px;
       border: 1px solid var(--ims-border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 0.55rem 0.75rem;
       font: inherit;
-      background: #fff;
+      background: color-mix(in srgb, #fff 88%, var(--ims-card-bg));
+      color: var(--ims-text);
     }
     .field__control:focus-visible {
       outline: 2px solid var(--ims-primary-light);

@@ -13,6 +13,8 @@ export class InstituteLogoComponent {
   readonly uploading = input(false);
   /** When false, logo is display-only (no camera / picker). */
   readonly editable = input(true);
+  /** Used in aria labels, e.g. "institute logo" or "profile photo". */
+  readonly imageLabel = input('institute logo');
 
   readonly fileSelected = output<File>();
 
@@ -28,6 +30,17 @@ export class InstituteLogoComponent {
       return parts[0].slice(0, 2).toUpperCase();
     }
     return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+  }
+
+  get pickerAriaLabel(): string {
+    return this.previewUrl()
+      ? `Change ${this.imageLabel()}`
+      : `Upload ${this.imageLabel()}`;
+  }
+
+  get imageAlt(): string {
+    const who = (this.name() || '').trim() || 'User';
+    return `${who} ${this.imageLabel()}`;
   }
 
   openPicker(): void {

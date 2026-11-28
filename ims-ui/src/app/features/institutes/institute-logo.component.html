@@ -5,11 +5,11 @@
       class="logo__avatar"
       [class.logo__avatar--busy]="uploading()"
       [disabled]="disabled() || uploading()"
-      [attr.aria-label]="previewUrl() ? 'Change institute logo' : 'Upload institute logo'"
+      [attr.aria-label]="pickerAriaLabel"
       (click)="openPicker()"
     >
       @if (previewUrl(); as src) {
-        <img class="logo__img" [src]="src" [alt]="(name() || 'Institute') + ' logo'" width="96" height="96" />
+        <img class="logo__img" [src]="src" [alt]="imageAlt" width="96" height="96" />
       } @else {
         <span class="logo__fallback" aria-hidden="true">{{ initials }}</span>
       }
@@ -33,7 +33,7 @@
   } @else {
     <div class="logo__avatar logo__avatar--readonly">
       @if (previewUrl(); as src) {
-        <img class="logo__img" [src]="src" [alt]="(name() || 'Institute') + ' logo'" width="96" height="96" />
+        <img class="logo__img" [src]="src" [alt]="imageAlt" width="96" height="96" />
       } @else {
         <span class="logo__fallback" aria-hidden="true">{{ initials }}</span>
       }

@@ -6761,13 +6761,85 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Update limited profile fields (name, email, phone, address). Username cannot be changed.",
+        "summary": "Update limited profile fields (name, email, phone, address, not avatar). Username cannot be changed.",
         "operationId": "updateProfile",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer-jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/profile/avatar/uploads": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Init profile avatar upload (presigned PUT)",
+        "operationId": "initAvatarUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitAvatarUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstituteLogoUploadResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer-jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/profile/avatar/complete": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Complete profile avatar upload",
+        "operationId": "completeAvatarUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteAvatarUploadRequest"
               }
             }
           },
@@ -8756,6 +8828,42 @@
           }
         }
       },
+      "InitAvatarUploadRequest": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType",
+          "fileSize"
+        ]
+      },
+      "CompleteAvatarUploadRequest": {
+        "type": "object",
+        "properties": {
+          "storageKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "storageKey"
+        ]
+      },
       "ImportResultResponse": {
         "type": "object",
         "properties": {
@@ -9792,6 +9900,12 @@
           "instituteCode": {
             "type": "string"
           },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "avatarDownloadUrl": {
+            "type": "string"
+          },
           "roles": {
             "type": "array",
             "items": {
@@ -9872,6 +9986,12 @@
             "type": "string"
           },
           "country": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "avatarDownloadUrl": {
             "type": "string"
           }
         }

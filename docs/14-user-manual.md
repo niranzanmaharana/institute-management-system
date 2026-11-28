@@ -108,7 +108,7 @@ Use **Institutes** list → open or edit. DEMO_A and DEMO_B are seed institutes 
 
 ### Update your own profile
 
-Any signed-in user: avatar menu → **Update profile**. Editable: first/last name, email, mobile, address. Username cannot be changed (use **Change password** for password).
+Any signed-in user: avatar menu → **Update profile**. Editable: profile photo, first/last name, email, mobile, address. Username cannot be changed (use **Change password** for password). After login the sidebar shows the institute logo when one is set on the institute.
 
 ---
 

@@ -58,6 +58,9 @@ public class UserAccount {
   @Column(length = 64)
   private String country;
 
+  @Column(name = "avatar_url", length = 1024)
+  private String avatarUrl;
+
   @Column(name = "password_hash", nullable = false)
   private String passwordHash;
 
@@ -158,6 +161,10 @@ public class UserAccount {
     return country;
   }
 
+  public String getAvatarUrl() {
+    return avatarUrl;
+  }
+
   public String getPasswordHash() {
     return passwordHash;
   }
@@ -211,6 +218,11 @@ public class UserAccount {
 
   public void updateEmail(String email) {
     this.email = email;
+    this.updatedAt = Instant.now();
+  }
+
+  public void updateAvatarUrl(String avatarUrl) {
+    this.avatarUrl = blankToNull(avatarUrl);
     this.updatedAt = Instant.now();
   }
 

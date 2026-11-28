@@ -30,8 +30,8 @@ import { Component, Input } from '@angular/core';
       justify-content: center;
       gap: 0.45rem;
       border: 0;
-      border-radius: 8px;
-      background: var(--ims-primary);
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--ims-primary), color-mix(in srgb, var(--ims-primary) 78%, #15233a));
       color: #fff;
       font: inherit;
       font-weight: 700;
@@ -39,6 +39,11 @@ import { Component, Input } from '@angular/core';
       cursor: pointer;
       min-height: 44px;
       line-height: 1.2;
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--ims-primary) 22%, transparent);
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.04);
     }
     .btn__icon {
       flex-shrink: 0;

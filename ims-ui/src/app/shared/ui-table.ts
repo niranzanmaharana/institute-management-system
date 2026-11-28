@@ -41,7 +41,7 @@ import { Component, Input } from '@angular/core';
     :host ::ng-deep th {
       font-weight: 700;
       color: var(--ims-text-muted);
-      background: #fafbfe;
+      background: color-mix(in srgb, var(--ims-primary-soft) 45%, #fff);
     }
     .sr-only {
       position: absolute;

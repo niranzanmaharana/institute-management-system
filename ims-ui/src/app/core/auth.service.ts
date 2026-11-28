@@ -1,9 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { firstValueFrom, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { normalizeLogoType } from '../features/institutes/institute.service';
 
 export interface AuthUser {
   id: number;
@@ -14,6 +15,8 @@ export interface AuthUser {
   instituteId: number | null;
   instituteName?: string | null;
   instituteCode?: string | null;
+  avatarUrl?: string | null;
+  avatarDownloadUrl?: string | null;
   roles: string[];
   permissions: string[];
 }
@@ -37,7 +40,18 @@ export interface UserProfile {
   state: string | null;
   postalCode: string | null;
   country: string | null;
+  avatarUrl: string | null;
+  avatarDownloadUrl: string | null;
 }
+
+interface AvatarUploadInit {
+  storageKey: string;
+  uploadUrl: string;
+  expiresAt: string;
+  headers: Record<string, string>;
+}
+
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 export type UpdateProfilePayload = {
   firstName?: string | null;
@@ -83,22 +97,61 @@ export class AuthService {
   updateProfile(payload: UpdateProfilePayload): Observable<UserProfile> {
     return this.http
       .put<UserProfile>(`${environment.apiBaseUrl}/api/v1/auth/profile`, payload)
-      .pipe(
-        tap((profile) => {
-          const current = this.user();
-          if (!current) {
-            return;
-          }
-          const next = {
-            ...current,
-            email: profile.email,
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-          };
-          localStorage.setItem(USER_KEY, JSON.stringify(next));
-          this.user.set(next);
-        }),
-      );
+      .pipe(tap((profile) => this.applyProfileToSession(profile)));
+  }
+
+  async uploadAvatar(file: File): Promise<UserProfile> {
+    if (file.size > MAX_AVATAR_BYTES) {
+      throw new Error('Photo exceeds the maximum size of 5 MB.');
+    }
+    const contentType = normalizeLogoType(file);
+    if (!contentType) {
+      throw new Error('Photo must be JPEG or PNG.');
+    }
+    const init = await firstValueFrom(
+      this.http.post<AvatarUploadInit>(`${environment.apiBaseUrl}/api/v1/auth/profile/avatar/uploads`, {
+        fileName: file.name,
+        contentType,
+        fileSize: file.size,
+      }),
+    );
+    const putHeaders: Record<string, string> = { ...(init.headers ?? {}) };
+    if (!putHeaders['Content-Type']) {
+      putHeaders['Content-Type'] = contentType;
+    }
+    const put = await fetch(init.uploadUrl, {
+      method: 'PUT',
+      headers: putHeaders,
+      body: file,
+    });
+    if (!put.ok) {
+      throw new Error(`Object storage rejected the upload (${put.status}).`);
+    }
+    const profile = await firstValueFrom(
+      this.http.post<UserProfile>(`${environment.apiBaseUrl}/api/v1/auth/profile/avatar/complete`, {
+        storageKey: init.storageKey,
+      }),
+    );
+    this.applyProfileToSession(profile);
+    return profile;
+  }
+
+  /** Merge profile fields into the cached session user (names, email, avatar). */
+  applyProfileToSession(profile: UserProfile): void {
+    const current = this.user();
+    if (!current) {
+      return;
+    }
+    const next: AuthUser = {
+      ...current,
+      email: profile.email,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      avatarUrl: profile.avatarUrl,
+      avatarDownloadUrl: profile.avatarDownloadUrl,
+    };
+    localStorage.setItem(USER_KEY, JSON.stringify(next));
+    this.user.set(next);
   }
 
   logout(): void {

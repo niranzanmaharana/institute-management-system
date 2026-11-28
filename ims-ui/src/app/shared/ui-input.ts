@@ -65,12 +65,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       width: 100%;
       box-sizing: border-box;
       border: 1px solid var(--ims-border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 0.7rem 0.85rem;
       min-height: 44px;
       font: inherit;
       color: var(--ims-text);
-      background: #fff;
+      background: color-mix(in srgb, #fff 88%, var(--ims-card-bg));
     }
     .field__control--with-toggle {
       padding-right: 2.75rem;

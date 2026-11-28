@@ -6,6 +6,7 @@ import com.ims.identity.application.AuthService.ProfileView;
 import com.ims.identity.application.AuthService.UpdateProfileCommand;
 import com.ims.identity.application.AuthService.UserView;
 import com.ims.identity.security.ImsUserPrincipal;
+import com.ims.platform.institute.api.InstituteLogoUploadResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -58,6 +60,13 @@ public class AuthController {
       @Size(max = 64) String state,
       @Size(max = 16) String postalCode,
       @Size(max = 64) String country) {}
+
+  public record InitAvatarUploadRequest(
+      @NotBlank @Size(max = 255) String fileName,
+      @NotBlank @Size(max = 128) String contentType,
+      @Positive long fileSize) {}
+
+  public record CompleteAvatarUploadRequest(@NotBlank String storageKey) {}
 
   @PostMapping("/login")
   @Operation(summary = "Login with username or email; institute is resolved from the account")
@@ -129,5 +138,24 @@ public class AuthController {
             request.state(),
             request.postalCode(),
             request.country()));
+  }
+
+  @PostMapping("/profile/avatar/uploads")
+  @Operation(summary = "Init profile avatar upload (presigned PUT)")
+  @SecurityRequirement(name = "bearer-jwt")
+  public InstituteLogoUploadResponse initAvatarUpload(
+      @AuthenticationPrincipal ImsUserPrincipal principal,
+      @Valid @RequestBody InitAvatarUploadRequest request) {
+    return authService.initAvatarUpload(
+        principal.getUserId(), request.fileName(), request.contentType(), request.fileSize());
+  }
+
+  @PostMapping("/profile/avatar/complete")
+  @Operation(summary = "Complete profile avatar upload")
+  @SecurityRequirement(name = "bearer-jwt")
+  public ProfileView completeAvatarUpload(
+      @AuthenticationPrincipal ImsUserPrincipal principal,
+      @Valid @RequestBody CompleteAvatarUploadRequest request) {
+    return authService.uploadAvatarComplete(principal.getUserId(), request.storageKey());
   }
 }

@@ -26,13 +26,14 @@ export class AdminLayout implements OnInit {
   readonly reportsRouteActive = signal(false);
   readonly userMenuOpen = signal(false);
   readonly brandLogoUrl = signal<string | null>(null);
-  readonly brandTitle = signal('Skydash IMS');
+  readonly brandTitle = signal('Institute Management System');
   readonly currentYear = new Date().getFullYear();
 
   ngOnInit(): void {
     this.syncViewport();
     this.syncReportsMenu(this.router.url);
     this.loadBranding();
+    this.refreshProfileMedia();
     const mq = window.matchMedia(`(max-width: ${MOBILE_MAX}px)`);
     const onChange = () => this.syncViewport();
     mq.addEventListener('change', onChange);
@@ -118,6 +119,11 @@ export class AdminLayout implements OnInit {
     return user.username || 'User';
   }
 
+  userEmail(): string | null {
+    const email = (this.auth.user()?.email ?? '').trim();
+    return email || null;
+  }
+
   avatarInitial(): string {
     const name = this.displayName();
     return (name.charAt(0) || 'U').toUpperCase();
@@ -142,7 +148,7 @@ export class AdminLayout implements OnInit {
   private loadBranding(): void {
     const user = this.auth.user();
     if (!user?.instituteId) {
-      this.brandTitle.set('Skydash IMS');
+      this.brandTitle.set('Institute Management System');
       this.brandLogoUrl.set(null);
       return;
     }
@@ -151,12 +157,22 @@ export class AdminLayout implements OnInit {
     }
     this.institutesApi.currentBranding().subscribe({
       next: (branding) => {
-        this.brandTitle.set(branding.name || user.instituteName || 'Skydash IMS');
+        this.brandTitle.set(
+          branding.name || user.instituteName || 'Institute Management System',
+        );
         this.brandLogoUrl.set(branding.iconDownloadUrl || null);
       },
       error: () => {
         this.brandLogoUrl.set(null);
       },
+    });
+  }
+
+  private refreshProfileMedia(): void {
+    // Refresh presigned avatar URL (and names) after login / page load.
+    this.auth.getProfile().subscribe({
+      next: (profile) => this.auth.applyProfileToSession(profile),
+      error: () => undefined,
     });
   }
 }

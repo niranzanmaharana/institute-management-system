@@ -1,29 +1,39 @@
 @import 'flatpickr/dist/flatpickr.min.css';
 
-/* Skydash-inspired IMS design tokens (see docs/design/skydash-reference.png) */
+/* Ink + teal campus design tokens */
 :root {
-  --ims-primary: #4b49ac;
-  --ims-primary-light: #7da0fa;
-  --ims-primary-soft: #e6e6fa;
-  --ims-success: #57b657;
-  --ims-success-soft: #e8f5e9;
-  --ims-warning: #ffc100;
-  --ims-warning-soft: #fff8e1;
-  --ims-danger: #ff4747;
-  --ims-danger-soft: #ffebee;
-  --ims-info: #248afd;
-  --ims-sidebar-bg: #ffffff;
+  --ims-primary: #0f766e;
+  --ims-primary-light: #2dd4bf;
+  --ims-primary-soft: #dff7f3;
+  --ims-success: #0d9488;
+  --ims-success-soft: #e6f7f4;
+  --ims-warning: #c4922a;
+  --ims-warning-soft: #f7f0df;
+  --ims-danger: #c45c4a;
+  --ims-danger-soft: #f8ebe8;
+  --ims-info: #1d6a9a;
+  --ims-sidebar-bg: #eef4f7;
   --ims-sidebar-width: 260px;
   --ims-sidebar-collapsed: 70px;
   --ims-header-height: 64px;
-  --ims-bg: #f5f7fb;
-  --ims-card-bg: #ffffff;
-  --ims-text: #34395e;
-  --ims-text-muted: #6c7383;
-  --ims-border: #e6e9f0;
-  --ims-radius: 10px;
-  --ims-shadow: 0 2px 8px rgba(52, 57, 94, 0.06);
-  --ims-font: "Nunito", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ims-bg: #e8eef3;
+  --ims-card-bg: #fbfcfd;
+  --ims-text: #15233a;
+  --ims-text-muted: #5b6b7c;
+  --ims-border: #d2dde6;
+  --ims-radius: 12px;
+  --ims-shadow: 0 1px 3px rgba(21, 35, 58, 0.07);
+  --ims-font: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --ims-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --ims-atmosphere-sidebar:
+    radial-gradient(120% 80% at 0% 0%, rgba(45, 212, 191, 0.22), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(21, 35, 58, 0.08), transparent 50%),
+    linear-gradient(165deg, #f4f8fb 0%, #e7eef4 48%, #dfe8f0 100%);
+  --ims-atmosphere-main:
+    radial-gradient(ellipse 80% 50% at 100% -10%, rgba(15, 118, 110, 0.16), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(29, 106, 154, 0.1), transparent 50%),
+    linear-gradient(180deg, #eef4f8 0%, #e8eef3 55%, #e2eaf1 100%);
+  --ims-grid-dot: radial-gradient(circle, rgba(21, 35, 58, 0.07) 1px, transparent 1.2px);
 }
 
 *,
@@ -39,6 +49,15 @@ body {
   font-family: var(--ims-font);
   color: var(--ims-text);
   background: var(--ims-bg);
+}
+
+h1,
+h2,
+.page__title h1,
+.sidebar__title {
+  font-family: var(--ims-font-display);
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 a {
@@ -128,6 +147,7 @@ button {
 .section h3 {
   margin: 0 0 0.75rem;
   font-size: 1rem;
+  font-family: var(--ims-font-display);
 }
 
 /* Operations lists: table on desktop, stacked cards on phone (FR-UX-04) */
@@ -142,7 +162,8 @@ button {
   padding: 0.85rem 1rem;
   border: 1px solid var(--ims-border);
   border-radius: var(--ims-radius);
-  background: #fff;
+  background: color-mix(in srgb, var(--ims-card-bg) 92%, #fff);
+  box-shadow: var(--ims-shadow);
 }
 
 .ops-card__title {

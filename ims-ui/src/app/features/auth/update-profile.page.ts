@@ -7,10 +7,11 @@ import { ToastService } from '../../shared/toast.service';
 import { UiButton } from '../../shared/ui-button';
 import { UiCard } from '../../shared/ui-card';
 import { UiInput } from '../../shared/ui-input';
+import { InstituteLogoComponent } from '../institutes/institute-logo.component';
 
 @Component({
   selector: 'app-update-profile-page',
-  imports: [ReactiveFormsModule, RouterLink, UiButton, UiCard, UiInput],
+  imports: [ReactiveFormsModule, RouterLink, UiButton, UiCard, UiInput, InstituteLogoComponent],
   templateUrl: './update-profile.page.html',
   styleUrl: './update-profile.page.scss',
 })
@@ -21,6 +22,9 @@ export class UpdateProfilePage implements OnInit {
 
   readonly loading = signal(true);
   readonly submitting = signal(false);
+  readonly avatarUploading = signal(false);
+  readonly avatarPreviewUrl = signal<string | null>(null);
+  readonly displayName = signal('');
 
   get homePath(): string {
     return this.auth.homePath();
@@ -56,6 +60,8 @@ export class UpdateProfilePage implements OnInit {
           postalCode: profile.postalCode ?? '',
           country: profile.country ?? '',
         });
+        this.avatarPreviewUrl.set(profile.avatarDownloadUrl || null);
+        this.refreshDisplayName(profile.firstName, profile.lastName, profile.username);
         this.loading.set(false);
       },
       error: (err) => {
@@ -63,6 +69,22 @@ export class UpdateProfilePage implements OnInit {
         this.toasts.danger(httpErrorMessage(err, 'Could not load profile.'));
       },
     });
+  }
+
+  async onAvatarSelected(file: File): Promise<void> {
+    if (this.avatarUploading()) {
+      return;
+    }
+    this.avatarUploading.set(true);
+    try {
+      const profile = await this.auth.uploadAvatar(file);
+      this.avatarPreviewUrl.set(profile.avatarDownloadUrl || null);
+      this.toasts.success('Profile photo updated.');
+    } catch (err) {
+      this.toasts.danger(avatarUploadError(err));
+    } finally {
+      this.avatarUploading.set(false);
+    }
   }
 
   submit(): void {
@@ -88,6 +110,7 @@ export class UpdateProfilePage implements OnInit {
       .subscribe({
         next: () => {
           this.submitting.set(false);
+          this.refreshDisplayName(value.firstName, value.lastName, value.username);
           this.toasts.success('Profile updated.');
         },
         error: (err) => {
@@ -96,4 +119,29 @@ export class UpdateProfilePage implements OnInit {
         },
       });
   }
+
+  private refreshDisplayName(
+    firstName: string | null | undefined,
+    lastName: string | null | undefined,
+    username: string | null | undefined,
+  ): void {
+    const first = (firstName ?? '').trim();
+    const last = (lastName ?? '').trim();
+    if (first && last) {
+      this.displayName.set(`${first} ${last}`);
+      return;
+    }
+    if (first) {
+      this.displayName.set(first);
+      return;
+    }
+    this.displayName.set((username ?? '').trim() || 'User');
+  }
+}
+
+function avatarUploadError(err: unknown): string {
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return httpErrorMessage(err, 'Could not upload profile photo.');
 }

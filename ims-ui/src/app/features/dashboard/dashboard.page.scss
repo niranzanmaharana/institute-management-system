@@ -1,10 +1,13 @@
 .page__title h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.65rem;
+  font-family: var(--ims-font-display);
+  font-weight: 650;
+  color: var(--ims-text);
 }
 
 .page__title p {
-  margin: 0.25rem 0 1.25rem;
+  margin: 0.35rem 0 1.25rem;
   color: var(--ims-text-muted);
 }
 
@@ -24,7 +27,7 @@
 
 .metric p {
   margin: 0;
-  opacity: 0.9;
+  opacity: 0.92;
   font-weight: 600;
 }
 
@@ -32,6 +35,7 @@
   display: block;
   margin-top: 0.35rem;
   font-size: 1.6rem;
+  font-family: var(--ims-font-display);
 }
 
 .metric small {
@@ -39,19 +43,19 @@
 }
 
 .metric--indigo {
-  background: linear-gradient(135deg, #4b49ac, #7978e9);
+  background: linear-gradient(145deg, #0f766e, #2dd4bf);
 }
 
 .metric--blue {
-  background: linear-gradient(135deg, #198ae3, #7da0fa);
+  background: linear-gradient(145deg, #15233a, #3d5a80);
 }
 
 .metric--green {
-  background: linear-gradient(135deg, #57b657, #7cde7c);
+  background: linear-gradient(145deg, #0d9488, #5eead4);
 }
 
 .metric--orange {
-  background: linear-gradient(135deg, #f2a654, #ffc100);
+  background: linear-gradient(145deg, #1d6a9a, #5ba3c9);
 }
 
 .ops-intro {
