@@ -1,17 +1,13 @@
 <div class="login">
   <form class="login__card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="login__brand">
-      @if (brandLogoUrl(); as logo) {
-        <img class="login__logo-img" [src]="logo" [alt]="brandName() + ' logo'" width="56" height="56" />
-      } @else {
-        <span class="login__logo">IMS</span>
-      }
+      <span class="login__logo">IMS</span>
       <h1>Sign in</h1>
       <p>{{ brandName() }}</p>
     </div>
 
     <app-ui-input
-      label="Username"
+      label="Username or email"
       inputId="username"
       autocomplete="username"
       formControlName="username"
@@ -23,18 +19,11 @@
       autocomplete="current-password"
       formControlName="password"
     />
-    <app-ui-input
-      label="Institute code"
-      inputId="instituteCode"
-      hint="Leave empty for platform admin"
-      autocomplete="organization"
-      formControlName="instituteCode"
-    />
 
     <app-ui-button type="submit" [loading]="submitting()" [block]="true" icon="fa-right-to-bracket">Sign in</app-ui-button>
 
     <p class="login__hint">
-      Demo: <strong>admin</strong> / <strong>Password@123</strong> / <strong>DEMO_A</strong>
+      Demo: <strong>admin-a</strong> / <strong>Password@123</strong>
     </p>
   </form>
 </div>

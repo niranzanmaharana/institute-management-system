@@ -24,19 +24,18 @@ describe('AuthService', () => {
   });
 
   it('persists tokens after login', () => {
-    service.login('admin', 'Password@123', 'DEMO_A').subscribe();
+    service.login('admin-a', 'Password@123').subscribe();
     const req = http.expectOne(`${environment.apiBaseUrl}/api/v1/auth/login`);
     expect(req.request.body).toEqual({
-      username: 'admin',
+      username: 'admin-a',
       password: 'Password@123',
-      instituteCode: 'DEMO_A',
     });
     req.flush({
       accessToken: 'access',
       refreshToken: 'refresh',
       user: {
         id: 1,
-        username: 'admin',
+        username: 'admin-a',
         email: 'a@example.com',
         instituteId: 1,
         roles: ['ADMIN'],
@@ -44,6 +43,6 @@ describe('AuthService', () => {
       },
     });
     expect(service.isAuthenticated()).toBe(true);
-    expect(service.user()?.username).toBe('admin');
+    expect(service.user()?.username).toBe('admin-a');
   });
 });

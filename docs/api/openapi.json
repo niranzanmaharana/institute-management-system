@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "IMS API",
-    "description": "Institute Management System API. Auth uses Bearer JWT. Institute users include institute_id claim; PLATFORM_ADMIN omits instituteCode on login.",
+    "description": "Institute Management System API. Auth uses Bearer JWT. Login with username or email; institute is resolved from the account (institute_id claim for tenant users).",
     "contact": {
       "name": "IMS Team"
     },
@@ -4468,7 +4468,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Login (omit instituteCode for PLATFORM_ADMIN)",
+        "summary": "Login with username or email; institute is resolved from the account",
         "operationId": "login",
         "requestBody": {
           "content": {
@@ -9773,16 +9773,18 @@
         "properties": {
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Username or email"
           },
           "password": {
             "type": "string",
             "minLength": 1
-          },
-          "instituteCode": {
-            "type": "string"
           }
-        }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
       },
       "CreateSessionRequest": {
         "type": "object",

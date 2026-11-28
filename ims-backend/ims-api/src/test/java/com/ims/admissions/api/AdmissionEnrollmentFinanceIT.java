@@ -50,7 +50,7 @@ class AdmissionEnrollmentFinanceIT {
 
   @Test
   void admissionApproveEnrollActivatePartialPayAndOutstanding() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
     String suffix = String.valueOf(System.currentTimeMillis());
 
     long categoryId =
@@ -283,7 +283,7 @@ class AdmissionEnrollmentFinanceIT {
         """
             .formatted(suffix, suffix),
         201);
-    String deskToken = login("desk_" + suffix, "Password@123", "DEMO_A");
+    String deskToken = login("desk_" + suffix, "Password@123");
     mockMvc
         .perform(
             post("/api/v1/fee-accounts/" + feeAccountId + "/adjustments")
@@ -292,7 +292,7 @@ class AdmissionEnrollmentFinanceIT {
                 .content("{\"type\":\"WAIVER\",\"amount\":10.00,\"reason\":\"Should be forbidden\"}"))
         .andExpect(status().isForbidden());
 
-    String tokenB = login("admin", "Password@123", "DEMO_B");
+    String tokenB = login("admin-b", "Password@123");
     mockMvc
         .perform(
             get("/api/v1/fee-accounts/" + feeAccountId + "/adjustments")
@@ -546,20 +546,22 @@ class AdmissionEnrollmentFinanceIT {
     return objectMapper.readTree(result.getResponse().getContentAsString());
   }
 
-  private String login(String username, String password, String instituteCode) throws Exception {
-    String body =
-        "{\"username\":\""
-            + username
-            + "\",\"password\":\""
-            + password
-            + "\",\"instituteCode\":\""
-            + instituteCode
-            + "\"}";
+  private String login(String username, String password) throws Exception {
     MvcResult result =
         mockMvc
-            .perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"%s","password":"%s"}
+                        """
+                            .formatted(username, password)))
             .andExpect(status().isOk())
             .andReturn();
-    return objectMapper.readTree(result.getResponse().getContentAsString()).path("accessToken").asText();
+    return objectMapper
+        .readTree(result.getResponse().getContentAsString())
+        .path("accessToken")
+        .asText();
   }
 }

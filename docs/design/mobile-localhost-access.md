@@ -155,7 +155,7 @@ On the phone open `http://127.0.0.1:4200` (traffic tunnels to the PC). Keep `api
 
 1. Join the **same Wi‑Fi** as the PC (guest/isolated Wi‑Fi often blocks device-to-device traffic).
 2. In the phone browser open: `http://PC_IP:4200/login`
-3. Sign in: `admin` / `Password@123` / `DEMO_A`
+3. Sign in: `admin-a` / `Password@123`
 
 Suggested checks: drawer open/close, no horizontal page scroll, login keyboard flow (see [responsive-phase1-smoke.md](./responsive-phase1-smoke.md)).
 

@@ -27,7 +27,7 @@ public class OpenApiConfig {
             new Info()
                 .title("IMS API")
                 .description(
-                    "Institute Management System API. Auth uses Bearer JWT. Institute users include institute_id claim; PLATFORM_ADMIN omits instituteCode on login.")
+                    "Institute Management System API. Auth uses Bearer JWT. Login with username or email; institute is resolved from the account (institute_id claim for tenant users).")
                 .version(API_VERSION)
                 .contact(new Contact().name("IMS Team")))
         .addSecurityItem(new SecurityRequirement().addList("bearer-jwt"))

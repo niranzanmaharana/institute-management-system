@@ -33,8 +33,7 @@ public class AuthController {
 
   public record LoginRequest(
       @NotBlank String username,
-      @NotBlank String password,
-      String instituteCode) {}
+      @NotBlank String password) {}
 
   public record RefreshRequest(@NotBlank String refreshToken) {}
 
@@ -45,12 +44,11 @@ public class AuthController {
       @NotBlank @Size(min = 8, max = 72) String newPassword) {}
 
   @PostMapping("/login")
-  @Operation(summary = "Login (omit instituteCode for PLATFORM_ADMIN)")
+  @Operation(summary = "Login with username or email; institute is resolved from the account")
   public AuthTokens login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
     return authService.login(
         request.username(),
         request.password(),
-        request.instituteCode(),
         http.getRemoteAddr(),
         http.getHeader("User-Agent"));
   }

@@ -105,10 +105,10 @@ public class UserManagementService {
     String email = command.email().trim().toLowerCase();
     Set<Role> roles = resolveAssignableRoles(command.roles());
 
-    if (userAccountRepository.findByUsernameAndInstituteId(username, instituteId).isPresent()) {
+    if (userAccountRepository.findByUsername(username).isPresent()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
     }
-    if (userAccountRepository.findByEmailAndInstituteId(email, instituteId).isPresent()) {
+    if (userAccountRepository.findByEmailIgnoreCase(email).isPresent()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
     }
 
@@ -138,7 +138,7 @@ public class UserManagementService {
 
     String email = command.email().trim().toLowerCase();
     userAccountRepository
-        .findByEmailAndInstituteId(email, instituteId)
+        .findByEmailIgnoreCase(email)
         .filter(other -> !other.getId().equals(user.getId()))
         .ifPresent(
             other -> {

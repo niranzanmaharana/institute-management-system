@@ -8,6 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
+  Optional<UserAccount> findByUsernameAndDeletedAtIsNull(String username);
+
+  Optional<UserAccount> findByEmailIgnoreCaseAndDeletedAtIsNull(String email);
+
+  Optional<UserAccount> findByUsername(String username);
+
+  Optional<UserAccount> findByEmailIgnoreCase(String email);
+
   Optional<UserAccount> findByUsernameAndInstituteIdAndDeletedAtIsNull(
       String username, Long instituteId);
 
@@ -16,6 +24,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
   Optional<UserAccount> findByUsernameAndInstituteId(String username, Long instituteId);
 
   Optional<UserAccount> findByEmailAndInstituteId(String email, Long instituteId);
+
+  boolean existsByUsername(String username);
 
   boolean existsByUsernameAndInstituteIdIsNull(String username);
 

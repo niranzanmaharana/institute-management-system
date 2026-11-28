@@ -65,7 +65,7 @@ class NotificationEmailIT {
 
   @Test
   void admissionApprovedAndPaymentReceivedDeliverToEmailSink() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
     String suffix = String.valueOf(System.currentTimeMillis());
 
     long categoryId =
@@ -294,18 +294,23 @@ class NotificationEmailIT {
         "Timed out waiting for SENT delivery trigger=" + trigger + " entity=" + entityId);
   }
 
-  private String login(String username, String password, String instituteCode) throws Exception {
-    String body =
-        """
-        {"username":"%s","password":"%s","instituteCode":"%s"}
-        """
-            .formatted(username, password, instituteCode);
+  private String login(String username, String password) throws Exception {
     MvcResult result =
         mockMvc
-            .perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"%s","password":"%s"}
+                        """
+                            .formatted(username, password)))
             .andExpect(status().isOk())
             .andReturn();
-    return objectMapper.readTree(result.getResponse().getContentAsString()).path("accessToken").asText();
+    return objectMapper
+        .readTree(result.getResponse().getContentAsString())
+        .path("accessToken")
+        .asText();
   }
 
   private JsonNode postJson(String token, String path, String json, int expectedStatus)

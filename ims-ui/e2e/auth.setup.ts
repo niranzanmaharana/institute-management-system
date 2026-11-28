@@ -8,10 +8,9 @@ const apiBase = process.env['IMS_API_BASE'] || 'http://localhost:8088';
 setup('authenticate', async ({ page, request }) => {
   const username = process.env['IMS_USER'] || 'admin-a';
   const password = process.env['IMS_PASSWORD'] || 'Password@123';
-  const institute = process.env['IMS_INSTITUTE'] || 'DEMO_A';
 
   const login = await request.post(`${apiBase}/api/v1/auth/login`, {
-    data: { username, password, instituteCode: institute },
+    data: { username, password },
   });
   expect(login.ok(), `login HTTP ${login.status()}: ${await login.text()}`).toBeTruthy();
   const tokens = (await login.json()) as {

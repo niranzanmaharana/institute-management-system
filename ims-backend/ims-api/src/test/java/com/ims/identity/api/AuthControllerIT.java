@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ims.identity.domain.UserAccount;
 import com.ims.identity.infrastructure.UserAccountRepository;
 import com.ims.identity.security.JwtService;
-import com.ims.platform.institute.infrastructure.InstituteJpaRepository;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,22 +51,37 @@ class AuthControllerIT {
   @Autowired private ObjectMapper objectMapper;
   @Autowired private JwtService jwtService;
   @Autowired private UserAccountRepository userAccountRepository;
-  @Autowired private InstituteJpaRepository instituteJpaRepository;
 
   @Test
-  void shouldLoginInstituteAdmin() throws Exception {
+  void shouldLoginInstituteAdminWithoutInstituteCode() throws Exception {
     mockMvc
         .perform(
             post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"username":"admin","password":"Password@123","instituteCode":"DEMO_A"}
+                    {"username":"admin-a","password":"Password@123"}
                     """))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.accessToken").isNotEmpty())
         .andExpect(jsonPath("$.user.roles[0]").value("ADMIN"))
-        .andExpect(jsonPath("$.user.instituteId").isNumber());
+        .andExpect(jsonPath("$.user.instituteId").isNumber())
+        .andExpect(jsonPath("$.user.instituteCode").value("DEMO_A"));
+  }
+
+  @Test
+  void shouldLoginWithEmail() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """
+                    {"username":"admin.a@demo.local","password":"Password@123"}
+                    """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.user.username").value("admin-a"))
+        .andExpect(jsonPath("$.user.instituteCode").value("DEMO_A"));
   }
 
   @Test
@@ -78,13 +92,13 @@ class AuthControllerIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"username":"admin","password":"wrong","instituteCode":"DEMO_A"}
+                    {"username":"admin-a","password":"wrong"}
                     """))
         .andExpect(status().isUnauthorized());
   }
 
   @Test
-  void shouldLoginPlatformAdminWithoutInstitute() throws Exception {
+  void shouldLoginPlatformAdmin() throws Exception {
     mockMvc
         .perform(
             post("/api/v1/auth/login")
@@ -106,7 +120,7 @@ class AuthControllerIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                        {"username":"admin","password":"Password@123","instituteCode":"DEMO_A"}
+                        {"username":"admin-a","password":"Password@123"}
                         """))
             .andExpect(status().isOk())
             .andReturn();
@@ -127,7 +141,7 @@ class AuthControllerIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                        {"username":"admin","password":"Password@123","instituteCode":"DEMO_B"}
+                        {"username":"admin-b","password":"Password@123"}
                         """))
             .andExpect(status().isOk())
             .andReturn();
@@ -155,7 +169,7 @@ class AuthControllerIT {
     mockMvc
         .perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + accessToken))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.username").value("admin"));
+        .andExpect(jsonPath("$.username").value("admin-b"));
 
     mockMvc
         .perform(
@@ -176,7 +190,7 @@ class AuthControllerIT {
   void shouldLockAccountAfterMaxFailedLogins() throws Exception {
     String bad =
         """
-        {"username":"admin","password":"wrong","instituteCode":"DEMO_A"}
+        {"username":"admin-a","password":"wrong"}
         """;
     for (int i = 0; i < 3; i++) {
       mockMvc
@@ -189,15 +203,12 @@ class AuthControllerIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"username":"admin","password":"Password@123","instituteCode":"DEMO_A"}
+                    {"username":"admin-a","password":"Password@123"}
                     """))
         .andExpect(status().isUnauthorized());
 
-    Long instituteId = instituteJpaRepository.findByCode("DEMO_A").orElseThrow().getId();
     UserAccount user =
-        userAccountRepository
-            .findByUsernameAndInstituteIdAndDeletedAtIsNull("admin", instituteId)
-            .orElseThrow();
+        userAccountRepository.findByUsernameAndDeletedAtIsNull("admin-a").orElseThrow();
     assertThat(user.isLocked()).isTrue();
     // Clear lock so other tests in this class remain usable if order changes.
     user.markLogin();
@@ -213,7 +224,7 @@ class AuthControllerIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                        {"username":"admin","password":"Password@123","instituteCode":"DEMO_B"}
+                        {"username":"admin-b","password":"Password@123"}
                         """))
             .andExpect(status().isOk())
             .andReturn();
@@ -251,7 +262,7 @@ class AuthControllerIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"username":"admin","password":"Password@123","instituteCode":"DEMO_B"}
+                    {"username":"admin-b","password":"Password@123"}
                     """))
         .andExpect(status().isUnauthorized());
 
@@ -262,7 +273,7 @@ class AuthControllerIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                        {"username":"admin","password":"Password@456","instituteCode":"DEMO_B"}
+                        {"username":"admin-b","password":"Password@456"}
                         """))
             .andExpect(status().isOk())
             .andReturn();
@@ -287,11 +298,8 @@ class AuthControllerIT {
 
   @Test
   void shouldRejectInactiveUser() throws Exception {
-    Long instituteId = instituteJpaRepository.findByCode("DEMO_A").orElseThrow().getId();
     UserAccount user =
-        userAccountRepository
-            .findByUsernameAndInstituteIdAndDeletedAtIsNull("admin", instituteId)
-            .orElseThrow();
+        userAccountRepository.findByUsernameAndDeletedAtIsNull("admin-a").orElseThrow();
     user.deactivate();
     userAccountRepository.save(user);
     try {
@@ -301,7 +309,7 @@ class AuthControllerIT {
                   .contentType(MediaType.APPLICATION_JSON)
                   .content(
                       """
-                      {"username":"admin","password":"Password@123","instituteCode":"DEMO_A"}
+                      {"username":"admin-a","password":"Password@123"}
                       """))
           .andExpect(status().isUnauthorized());
     } finally {

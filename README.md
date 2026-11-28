@@ -51,10 +51,11 @@ npm start
 
 ### Demo logins
 
-| User | Password | Institute code |
+| User | Password | Notes |
 | --- | --- | --- |
-| `admin` | `Password@123` | `DEMO_A` or `DEMO_B` |
-| `platform` | `Password@123` | *(leave empty)* |
+| `admin-a` | `Password@123` | DEMO_A institute admin |
+| `admin-b` | `Password@123` | DEMO_B institute admin |
+| `platform` | `Password@123` | Platform admin (no institute) |
 
 - UI: http://localhost:4200/login  
 - API via **gateway**: http://localhost:8088  

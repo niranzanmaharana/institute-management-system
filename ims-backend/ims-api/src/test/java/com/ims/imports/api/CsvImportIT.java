@@ -50,7 +50,7 @@ class CsvImportIT {
 
   @Test
   void importStudents_insertsGoodRows_andReportsBadRows() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
     String suffix = String.valueOf(System.currentTimeMillis());
 
     mockMvc
@@ -110,7 +110,7 @@ class CsvImportIT {
         .andExpect(jsonPath("$.failed").value(1));
   }
 
-  private String login(String username, String password, String instituteCode) throws Exception {
+  private String login(String username, String password) throws Exception {
     MvcResult result =
         mockMvc
             .perform(
@@ -118,9 +118,9 @@ class CsvImportIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                        {"username":"%s","password":"%s","instituteCode":"%s"}
+                        {"username":"%s","password":"%s"}
                         """
-                            .formatted(username, password, instituteCode)))
+                            .formatted(username, password)))
             .andExpect(status().isOk())
             .andReturn();
     return objectMapper

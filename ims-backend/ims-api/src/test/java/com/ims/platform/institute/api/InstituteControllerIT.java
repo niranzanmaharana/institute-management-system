@@ -45,7 +45,7 @@ class InstituteControllerIT {
 
   @Test
   void platformAdminCanCreateSuspendAndList() throws Exception {
-    String token = loginAccessToken("platform", "Password@123", null);
+    String token = loginAccessToken("platform", "Password@123");
 
     mockMvc
         .perform(get("/api/v1/institutes").header("Authorization", "Bearer " + token))
@@ -101,9 +101,8 @@ class InstituteControllerIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    {"username":"itadmin","password":"Password@123","instituteCode":"%s"}
-                    """
-                        .formatted(code)))
+                    {"username":"itadmin","password":"Password@123"}
+                    """))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.user.roles", org.hamcrest.Matchers.hasItem("ADMIN")));
 
@@ -117,7 +116,7 @@ class InstituteControllerIT {
 
   @Test
   void instituteAdminCanListOwnButCannotCreate() throws Exception {
-    String token = loginAccessToken("admin", "Password@123", "DEMO_A");
+    String token = loginAccessToken("admin-a", "Password@123");
 
     mockMvc
         .perform(
@@ -137,24 +136,22 @@ class InstituteControllerIT {
         .andExpect(jsonPath("$[0].code").value("DEMO_A"));
   }
 
-  private String loginAccessToken(String username, String password, String instituteCode)
-      throws Exception {
-    String body =
-        instituteCode == null
-            ? "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"
-            : "{\"username\":\""
-                + username
-                + "\",\"password\":\""
-                + password
-                + "\",\"instituteCode\":\""
-                + instituteCode
-                + "\"}";
+  private String loginAccessToken(String username, String password) throws Exception {
     MvcResult result =
         mockMvc
-            .perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"%s","password":"%s"}
+                        """
+                            .formatted(username, password)))
             .andExpect(status().isOk())
             .andReturn();
-    JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
-    return json.path("accessToken").asText();
+    return objectMapper
+        .readTree(result.getResponse().getContentAsString())
+        .path("accessToken")
+        .asText();
   }
 }

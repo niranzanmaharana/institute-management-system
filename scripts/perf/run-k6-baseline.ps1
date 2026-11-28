@@ -10,8 +10,7 @@ param(
   # Hit API directly by default — gateway login rate-limit skews concurrent login smoke.
   [string] $BaseUrl = "http://host.docker.internal:8080",
   [string] $Username = "admin-a",
-  [string] $Password = "Password@123",
-  [string] $Institute = "DEMO_A"
+  [string] $Password = "Password@123"
 )
 
 $ErrorActionPreference = "Stop"
@@ -40,7 +39,6 @@ $dockerArgs = @(
   "-e", "BASE_URL=$BaseUrl",
   "-e", "USERNAME=$Username",
   "-e", "PASSWORD=$Password",
-  "-e", "INSTITUTE=$Institute",
   "-v", "${mount}:/scripts",
   "grafana/k6:latest",
   "run", "--summary-export=/scripts/k6-baseline-summary.json", "/scripts/k6-smoke.js"

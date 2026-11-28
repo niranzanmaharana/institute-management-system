@@ -46,7 +46,7 @@ class AcademicCatalogControllerIT {
 
   @Test
   void createCourseFeePlanBatchAndRejectBadInstallmentSum() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
     String suffix = String.valueOf(System.currentTimeMillis());
 
     long categoryId =
@@ -190,12 +190,12 @@ class AcademicCatalogControllerIT {
                 .header("Authorization", "Bearer " + token))
         .andExpect(status().isOk());
 
-    String tokenB = login("admin", "Password@123", "DEMO_B");
+    String tokenB = login("admin-b", "Password@123");
     mockMvc
         .perform(get("/api/v1/courses/" + courseId).header("Authorization", "Bearer " + tokenB))
         .andExpect(status().isNotFound());
 
-    String platform = login("platform", "Password@123", null);
+    String platform = login("platform", "Password@123");
     mockMvc
         .perform(
             post("/api/v1/courses")
@@ -207,7 +207,7 @@ class AcademicCatalogControllerIT {
 
   @Test
   void replaceFeePlanInstallmentsDoesNotHitSeqUniqueConstraint() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
     String suffix = String.valueOf(System.currentTimeMillis());
 
     long categoryId =
@@ -286,22 +286,22 @@ class AcademicCatalogControllerIT {
     return objectMapper.readTree(result.getResponse().getContentAsString());
   }
 
-  private String login(String username, String password, String instituteCode) throws Exception {
-    String body =
-        instituteCode == null
-            ? "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"
-            : "{\"username\":\""
-                + username
-                + "\",\"password\":\""
-                + password
-                + "\",\"instituteCode\":\""
-                + instituteCode
-                + "\"}";
+  private String login(String username, String password) throws Exception {
     MvcResult result =
         mockMvc
-            .perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"%s","password":"%s"}
+                        """
+                            .formatted(username, password)))
             .andExpect(status().isOk())
             .andReturn();
-    return objectMapper.readTree(result.getResponse().getContentAsString()).path("accessToken").asText();
+    return objectMapper
+        .readTree(result.getResponse().getContentAsString())
+        .path("accessToken")
+        .asText();
   }
 }

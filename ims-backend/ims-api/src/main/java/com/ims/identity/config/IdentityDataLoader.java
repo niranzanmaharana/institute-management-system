@@ -45,7 +45,7 @@ public class IdentityDataLoader implements ApplicationRunner {
     Role admin = roleRepository.findByCode("ADMIN").orElseThrow();
     String hash = passwordEncoder.encode(DEFAULT_PASSWORD);
 
-    if (!userAccountRepository.existsByUsernameAndInstituteIdIsNull("platform")) {
+    if (!userAccountRepository.existsByUsername("platform")) {
       userAccountRepository.save(
           new UserAccount(
               null,
@@ -62,7 +62,7 @@ public class IdentityDataLoader implements ApplicationRunner {
             institute ->
                 ensureAdmin(
                     institute.getId(),
-                    "admin",
+                    "admin-a",
                     "admin.a@demo.local",
                     hash,
                     admin));
@@ -72,20 +72,19 @@ public class IdentityDataLoader implements ApplicationRunner {
             institute ->
                 ensureAdmin(
                     institute.getId(),
-                    "admin",
+                    "admin-b",
                     "admin.b@demo.local",
                     hash,
                     admin));
   }
 
   /**
-   * Idempotent seed: skip when username or email already exists for the institute (including
-   * soft-deleted rows that still hold the unique key).
+   * Idempotent seed: skip when username or email already exists globally (including soft-deleted
+   * rows that still hold the unique key).
    */
   private void ensureAdmin(
       Long instituteId, String username, String email, String hash, Role adminRole) {
-    Optional<UserAccount> byUsername =
-        userAccountRepository.findByUsernameAndInstituteId(username, instituteId);
+    Optional<UserAccount> byUsername = userAccountRepository.findByUsername(username);
     if (byUsername.isPresent()) {
       UserAccount existing = byUsername.get();
       if (!existing.isActive()) {
@@ -99,14 +98,13 @@ public class IdentityDataLoader implements ApplicationRunner {
       return;
     }
 
-    Optional<UserAccount> byEmail =
-        userAccountRepository.findByEmailAndInstituteId(email, instituteId);
+    Optional<UserAccount> byEmail = userAccountRepository.findByEmailIgnoreCase(email);
     if (byEmail.isPresent()) {
       log.info(
-          "Skip seeding ADMIN '{}': email {} already used in instituteId={}",
+          "Skip seeding ADMIN '{}': email {} already used (userId={})",
           username,
           email,
-          instituteId);
+          byEmail.get().getId());
       return;
     }
 

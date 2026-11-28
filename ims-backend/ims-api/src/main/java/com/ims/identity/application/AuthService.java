@@ -76,15 +76,15 @@ public class AuthService {
       Set<String> permissions) {}
 
   @Transactional
-  public AuthTokens login(
-      String username, String password, String instituteCode, String ip, String userAgent) {
-    UserAccount user = resolveUser(username, instituteCode);
+  public AuthTokens login(String usernameOrEmail, String password, String ip, String userAgent) {
+    String login = usernameOrEmail == null ? "" : usernameOrEmail.trim();
+    UserAccount user = resolveUser(login);
     if (user != null && user.isActive() && user.isLocked()) {
-      loginAuditRepository.save(new LoginAudit(user.getId(), username, false, ip, userAgent));
+      loginAuditRepository.save(new LoginAudit(user.getId(), login, false, ip, userAgent));
       log.warn(
-          "Login blocked (locked) userId={} username={} instituteId={} ip={}",
+          "Login blocked (locked) userId={} login={} instituteId={} ip={}",
           user.getId(),
-          username,
+          login,
           user.getInstituteId() == null ? "-" : user.getInstituteId(),
           ip == null ? "-" : ip);
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
@@ -95,18 +95,14 @@ public class AuthService {
         userAccountRepository.save(user);
       }
       loginAuditRepository.save(
-          new LoginAudit(user == null ? null : user.getId(), username, false, ip, userAgent));
-      log.warn(
-          "Login failed username={} instituteCode={} ip={}",
-          username,
-          instituteCode == null || instituteCode.isBlank() ? "-" : instituteCode,
-          ip == null ? "-" : ip);
+          new LoginAudit(user == null ? null : user.getId(), login, false, ip, userAgent));
+      log.warn("Login failed login={} ip={}", login, ip == null ? "-" : ip);
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
     }
 
     user.markLogin();
     userAccountRepository.save(user);
-    loginAuditRepository.save(new LoginAudit(user.getId(), username, true, ip, userAgent));
+    loginAuditRepository.save(new LoginAudit(user.getId(), user.getUsername(), true, ip, userAgent));
     log.info(
         "Login success userId={} username={} instituteId={}",
         user.getId(),
@@ -210,19 +206,13 @@ public class AuthService {
     return new AuthTokens(access, refreshRaw, toView(user));
   }
 
-  private UserAccount resolveUser(String username, String instituteCode) {
-    if (instituteCode == null || instituteCode.isBlank()) {
-      return userAccountRepository
-          .findByUsernameAndInstituteIdIsNullAndDeletedAtIsNull(username)
-          .orElse(null);
+  private UserAccount resolveUser(String usernameOrEmail) {
+    if (usernameOrEmail == null || usernameOrEmail.isBlank()) {
+      return null;
     }
-    Long instituteId =
-        instituteJpaRepository
-            .findByCode(instituteCode.trim().toUpperCase())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"))
-            .getId();
     return userAccountRepository
-        .findByUsernameAndInstituteIdAndDeletedAtIsNull(username, instituteId)
+        .findByUsernameAndDeletedAtIsNull(usernameOrEmail)
+        .or(() -> userAccountRepository.findByEmailIgnoreCaseAndDeletedAtIsNull(usernameOrEmail))
         .orElse(null);
   }
 

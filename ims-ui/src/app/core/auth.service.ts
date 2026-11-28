@@ -36,14 +36,10 @@ export class AuthService {
 
   readonly user = signal<AuthUser | null>(this.readUser());
 
-  login(username: string, password: string, instituteCode?: string): Observable<AuthTokens> {
-    const body: Record<string, string> = { username, password };
-    if (instituteCode?.trim()) {
-      body['instituteCode'] = instituteCode.trim();
-    }
-    return this.http.post<AuthTokens>(`${environment.apiBaseUrl}/api/v1/auth/login`, body).pipe(
-      tap((tokens) => this.persist(tokens)),
-    );
+  login(username: string, password: string): Observable<AuthTokens> {
+    return this.http
+      .post<AuthTokens>(`${environment.apiBaseUrl}/api/v1/auth/login`, { username, password })
+      .pipe(tap((tokens) => this.persist(tokens)));
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<void> {

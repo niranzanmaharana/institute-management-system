@@ -7,7 +7,6 @@ param(
   [string] $BaseUrl = "http://127.0.0.1:8080",
   [string] $Username = "admin-a",
   [string] $Password = "Password@123",
-  [string] $Institute = "DEMO_A",
   [int] $LoginSamples = 40,
   [int] $ReadSamples = 60
 )
@@ -25,7 +24,7 @@ function Measure-P95([double[]] $samples) {
 
 function Invoke-TimedLogin {
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
-  $body = @{ username = $Username; password = $Password; instituteCode = $Institute } | ConvertTo-Json
+  $body = @{ username = $Username; password = $Password } | ConvertTo-Json
   $resp = Invoke-WebRequest -Uri "$BaseUrl/api/v1/auth/login" -Method Post -Body $body -ContentType "application/json" -UseBasicParsing
   $sw.Stop()
   if ($resp.StatusCode -ne 200) { throw "login HTTP $($resp.StatusCode)" }

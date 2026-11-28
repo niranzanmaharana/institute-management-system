@@ -187,10 +187,10 @@ public class InstituteService {
             ? IdentityDataLoader.DEFAULT_PASSWORD
             : initialAdmin.password();
 
-    if (userAccountRepository.findByUsernameAndInstituteId(username, instituteId).isPresent()) {
+    if (userAccountRepository.findByUsername(username).isPresent()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Admin username already exists");
     }
-    if (userAccountRepository.findByEmailAndInstituteId(email, instituteId).isPresent()) {
+    if (userAccountRepository.findByEmailIgnoreCase(email).isPresent()) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Admin email already exists");
     }
 

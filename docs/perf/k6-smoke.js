@@ -13,7 +13,6 @@ import { Trend, Rate } from 'k6/metrics';
 const baseUrl = __ENV.BASE_URL || 'http://host.docker.internal:8080';
 const username = __ENV.USERNAME || 'admin-a';
 const password = __ENV.PASSWORD || 'Password@123';
-const institute = __ENV.INSTITUTE || 'DEMO_A';
 
 const loginTrend = new Trend('ims_login_ms', true);
 const outstandingTrend = new Trend('ims_outstanding_ms', true);
@@ -57,7 +56,6 @@ function doLogin() {
     JSON.stringify({
       username,
       password,
-      instituteCode: institute,
     }),
     { headers: { 'Content-Type': 'application/json' }, tags: { name: 'POST /auth/login' } },
   );

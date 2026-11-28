@@ -47,7 +47,7 @@ class StudentControllerIT {
 
   @Test
   void shouldCreateListGetUpdateAndDeactivateStudent() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
 
     MvcResult created =
         mockMvc
@@ -117,7 +117,7 @@ class StudentControllerIT {
 
   @Test
   void shouldShareGuardianAcrossStudents() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
 
     mockMvc
         .perform(
@@ -187,8 +187,8 @@ class StudentControllerIT {
 
   @Test
   void shouldIsolateStudentsAcrossTenants() throws Exception {
-    String tokenA = login("admin", "Password@123", "DEMO_A");
-    String tokenB = login("admin", "Password@123", "DEMO_B");
+    String tokenA = login("admin-a", "Password@123");
+    String tokenB = login("admin-b", "Password@123");
 
     MvcResult createdA =
         mockMvc
@@ -223,7 +223,7 @@ class StudentControllerIT {
 
   @Test
   void shouldRejectDuplicateCodeWithinTenant() throws Exception {
-    String token = login("admin", "Password@123", "DEMO_A");
+    String token = login("admin-a", "Password@123");
     String body =
         """
         {"studentCode":"DUP1","firstName":"One","lastName":"Student"}
@@ -246,7 +246,7 @@ class StudentControllerIT {
 
   @Test
   void platformAdminWithoutTenantCannotCreateStudent() throws Exception {
-    String token = login("platform", "Password@123", null);
+    String token = login("platform", "Password@123");
     mockMvc
         .perform(
             post("/api/v1/students")
@@ -259,23 +259,22 @@ class StudentControllerIT {
         .andExpect(status().isForbidden());
   }
 
-  private String login(String username, String password, String instituteCode) throws Exception {
-    String body =
-        instituteCode == null
-            ? "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"
-            : "{\"username\":\""
-                + username
-                + "\",\"password\":\""
-                + password
-                + "\",\"instituteCode\":\""
-                + instituteCode
-                + "\"}";
+  private String login(String username, String password) throws Exception {
     MvcResult result =
         mockMvc
-            .perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(body))
+            .perform(
+                post("/api/v1/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        """
+                        {"username":"%s","password":"%s"}
+                        """
+                            .formatted(username, password)))
             .andExpect(status().isOk())
             .andReturn();
-    JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
-    return json.path("accessToken").asText();
+    return objectMapper
+        .readTree(result.getResponse().getContentAsString())
+        .path("accessToken")
+        .asText();
   }
 }

@@ -15,6 +15,6 @@ npm start
 
 App: http://localhost:4200 — API base URL is the **gateway** (`http://localhost:8088`).
 
-Login: `admin` / `Password@123` / `DEMO_A` (or `DEMO_B`).
+Login: `admin-a` / `Password@123` (or `admin-b` for DEMO_B).
 
 Design system demo (authenticated): `/design-system`

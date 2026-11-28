@@ -74,12 +74,12 @@ Do work in this order the first time for an institute:
 
 ### Create an institute
 
-1. Log in as `platform` (no institute code).
+1. Log in as `platform`.
 2. Open **Institutes** → **New**.
-3. Enter institute details and the first **ADMIN** username/password for that institute.
+3. Enter institute details and the first **ADMIN** username/password for that institute (username must be unique across the whole system).
 4. Save.
 
-**What happens:** A new tenant exists. That ADMIN can log in with the new institute code and set up the rest.
+**What happens:** A new tenant exists. That ADMIN can log in with their username (or email) and password; the institute is resolved automatically.
 
 ### View / edit institute
 
@@ -104,7 +104,7 @@ Use **Institutes** list → open or edit. DEMO_A and DEMO_B are seed institutes 
 - You cannot deactivate yourself.
 - You cannot remove the last ACTIVE ADMIN.
 
-**After creating a user:** they log in with the **same institute code** as you.
+**After creating a user:** they log in with their **username or email** and password (no institute code). Usernames must be unique across all institutes.
 
 ---
 
@@ -600,7 +600,7 @@ Use this table as the maintenance checklist for this manual.
 
 | Word in the app | Plain meaning |
 | --- | --- |
-| Institute code | Which school/tenant you belong to (`DEMO_A`) |
+| Institute code | Tenant identifier shown on institutes (`DEMO_A`); not required at login |
 | Fee plan | Price list for a course (installments) |
 | Batch | A class offering of a course in a year |
 | Fee account | That student’s bill for one enrollment |
