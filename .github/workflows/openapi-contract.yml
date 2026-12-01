@@ -37,7 +37,7 @@ jobs:
 
       - name: oasdiff breaking (fail without version bump)
         if: steps.base_contract.outputs.exists == 'true'
-        uses: oasdiff/oasdiff-action/breaking@v0.1.24
+        uses: oasdiff/oasdiff-action/breaking@v0.2.3
         with:
           base: origin/${{ github.base_ref }}:docs/api/openapi.json
           revision: HEAD:docs/api/openapi.json
